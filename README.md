@@ -34,7 +34,7 @@ NEXUS turns it into a dedicated wall display that just works:
 | 🕉️ **Mantras that chant** | Morning and evening Sanskrit mantras with neural‑voice recordings, tanpura drone and bells. Lines light up in sync, and they play on schedule. |
 | ☀️ **Morning briefing** | At 7:15 a sunrise card with a chime shows the greeting, weather, today's events and the next priority. Tap the clock to see it any time. |
 | 🌦️ **Live weather** | Current conditions, a 7‑day forecast, sunrise/sunset and moon phase (Open‑Meteo, fetched by Google). |
-| 🌙 **Night mode** | A dim, drifting clock overnight. Tap to peek at the full dashboard. |
+| 🌙 **Night mode** | A warm, ember-toned clock overnight (no blue light) with a sunrise countdown and tomorrow at a glance. It drifts to protect the screen; tap to peek at the full dashboard. |
 | 🔄 **Follows the tablet** | Landscape layout when the tablet stands sideways, a dedicated portrait layout when it's upright. Switches instantly on rotation. |
 | ⚡ **Fast sync** | Calendar edits appear within about 2 minutes. Tap the logo to sync immediately. |
 | 🎲 **Transmission panel** | A rotating card: mantra, quote and message of the day, festival countdowns, fun fact and riddle. |
@@ -44,7 +44,7 @@ NEXUS turns it into a dedicated wall display that just works:
 
 | Portrait (tablet upright) | Night mode |
 |---|---|
-| <img src="docs/screenshots/dashboard-portrait.png" alt="Portrait layout: clock, priority and weather on top, the 7-day timeline below" width="420"> | <img src="docs/screenshots/night.png" alt="Dim drifting night clock"> |
+| <img src="docs/screenshots/dashboard-portrait.png" alt="Portrait layout: clock, priority and weather on top, the 7-day timeline below" width="420"> | <img src="docs/screenshots/night.png" alt="Night mode: an ember-toned clock with a sunrise arc, beside tomorrow's events and weather"> |
 | **Morning briefing** | **Mantra player** |
 | <img src="docs/screenshots/briefing.png" alt="Morning briefing card with weather and today's events"> | <img src="docs/screenshots/mantra.png" alt="Gayatri mantra with the current line highlighted"> |
 | **Priority alert** | **Day detail** |

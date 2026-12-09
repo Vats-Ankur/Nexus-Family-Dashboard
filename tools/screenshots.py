@@ -1,7 +1,8 @@
 """Capture README screenshots of the dashboard with the example config (sample family, no private data).
 
 Needs: Chrome or Edge, and `pip install websocket-client`.
-Usage: python tools/screenshots.py   ->  docs/screenshots/*.png
+Usage: python tools/screenshots.py           ->  docs/screenshots/*.png
+       python tools/screenshots.py night     ->  only the named ones
 """
 import base64
 import json
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "screenshots"
 PORT, CDP = 8799, 9333
 W, H = 1280, 800
+ONLY = set(sys.argv[1:])
 
 BROWSERS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -51,6 +53,8 @@ class Page:
         return r.get("result", {}).get("value")
 
     def shot(self, name):
+        if ONLY and name not in ONLY:
+            return
         png = base64.b64decode(self.call("Page.captureScreenshot", format="png")["data"])
         (OUT / f"{name}.png").write_bytes(png)
         print(f"docs/screenshots/{name}.png  {len(png) // 1024} KB")
@@ -60,6 +64,13 @@ class Page:
 CLEAN = """(() => { S.nightPeek = Date.now() + 36e5; renderNight(new Date());
   ['alertOv','toast','dayOv','briefOv','mantraOv'].forEach(id => document.getElementById(id).classList.remove('show'));
   clearInterval(slideTimer); try { speechSynthesis.cancel(); } catch (e) {} return 1; })()"""
+
+# Night mode as it looks late in the evening: the clock is held at 11:42 PM and centred (it normally drifts).
+NIGHT = """(() => { const at = new Date(); at.setHours(23, 42, 30, 0);
+  window.liveNight = renderNight; renderNight = () => liveNight(at);
+  CFG.nightMode = {start:'22:30', end:'05:30'}; S.nightPeek = 0; renderNight();
+  const nc = document.getElementById('nightClock'); nc.style.transition = 'none';
+  nc.style.left = (STAGE.w - nc.offsetWidth) / 2 + 'px'; nc.style.top = (STAGE.h - nc.offsetHeight) / 2 + 'px'; return 1; })()"""
 
 
 def main():
@@ -93,9 +104,9 @@ def main():
         p.js(CLEAN); p.js("(() => { S.events.filter(e => e.important).forEach(e => e); checkAlerts(new Date()); return document.getElementById('alertOv').classList.contains('show'); })()")
         time.sleep(1.5); p.shot("alert")
         p.js(CLEAN); p.js("(() => { openDay(startOfDay(addDaysD(new Date(), 1)).getTime()); })()"); time.sleep(1.5); p.shot("day-detail")
-        p.js(CLEAN); p.js("(() => { CFG.nightMode = {start:'00:00', end:'23:59'}; S.nightPeek = 0; renderNight(new Date()); })()"); time.sleep(2.5); p.shot("night")
+        p.js(CLEAN); p.js(NIGHT); time.sleep(1.5); p.shot("night")
         # portrait: the tablet held upright
-        p.js("(() => { CFG.nightMode = null; })()")
+        p.js("(() => { CFG.nightMode = null; renderNight = liveNight; })()")
         p.call("Emulation.setDeviceMetricsOverride", width=800, height=1280, deviceScaleFactor=1, mobile=False)
         p.js("dispatchEvent(new Event('resize'))"); time.sleep(1.5)
         p.js(CLEAN); p.js("showSlide(0)"); time.sleep(1.5); p.shot("dashboard-portrait")

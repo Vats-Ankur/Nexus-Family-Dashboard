@@ -243,11 +243,23 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#0c2a58 0%,transparent 
 #bGo{position:absolute;right:0;bottom:0;padding:14px 30px;font-family:var(--fd);font-size:12px;letter-spacing:4px;color:#02050c;background:var(--amber);font-weight:700;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 #bGo i{font-style:normal;opacity:.6;margin-left:8px}
 
-#nightOv{background:#000;z-index:45}
-#nightClock{position:absolute;text-align:center;transition:left 2s,top 2s;opacity:.32}
-#nightClock .t{font-family:var(--fd);font-size:84px;font-weight:700;color:#5f8fb0;letter-spacing:2px}
-#nightClock .d{font-family:var(--fd);font-size:12px;letter-spacing:5px;color:#3d5d78;margin-top:4px}
-#nightClock .n{font-size:15px;color:#3d5d78;margin-top:12px}
+/* night: warm ember tones (no blue light), the clock and sunrise on one side, the coming day on the other */
+#nightOv{background:#040201;z-index:45}
+#nightClock{position:absolute;display:flex;align-items:center;gap:36px;transition:left 2s,top 2s}
+#nMain{text-align:center;min-width:390px}
+#nightClock .t{font-family:var(--fd);font-size:76px;font-weight:700;color:#b9632f;letter-spacing:2px;white-space:nowrap;text-shadow:0 0 30px rgba(190,90,30,.3)}
+#nightClock .d{font-family:var(--fd);font-size:12px;letter-spacing:5px;color:#7d4422;margin-top:6px}
+#nArc{display:block;width:300px;height:70px;margin:20px auto 0;overflow:visible}
+#nightClock .n{font-size:16px;color:#8a4a25;margin-top:8px;letter-spacing:.5px}
+#nSide{width:390px;border-left:1px solid #2e160a;padding:8px 0 8px 40px}
+#nSide .h{font-family:var(--fd);font-size:11px;letter-spacing:3.5px;color:#7d4422;margin-bottom:14px;white-space:nowrap}
+.nRow{display:flex;gap:12px;align-items:baseline;font-size:18px;color:#a8592c;margin:9px 0}
+.nRow b{flex:0 0 70px;font-family:var(--fd);font-size:10.5px;letter-spacing:1px;color:#8a4a25;font-weight:500}
+.nRow span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nRow.q{color:#7d4422}
+#nSide .w{font-size:15px;color:#7d4422;margin-top:16px}
+body.portrait #nightClock{flex-direction:column;gap:30px}
+body.portrait #nSide{width:400px;border-left:0;border-top:1px solid #2e160a;padding:26px 0 0}
 
 /* ---------- doorbell (Raspberry Pi kiosk with a Nest doorbell) ---------- */
 #bellOv{background:#01030a;z-index:47}
@@ -438,7 +450,12 @@ body.portrait #toast{left:20px;right:20px;width:auto}
 
   <div class="ov" id="bellOv"><video id="bellVid" autoplay playsinline></video><div id="bellTop"><span class="k">◉ SOMEONE AT THE DOOR</span><span id="bellState"></span><span id="bellCount"></span></div><div id="bellBtns"><div id="bellKeep">KEEP WATCHING</div><div id="bellClose">DISMISS ✕</div></div></div>
 
-  <div class="ov" id="nightOv"><div id="nightClock"><div class="t" id="nT">--:--</div><div class="d" id="nD"></div><div class="n" id="nN"></div></div></div>
+  <div class="ov" id="nightOv"><div id="nightClock">
+    <div id="nMain"><div class="t" id="nT">--:--</div><div class="d" id="nD"></div>
+      <svg id="nArc" viewBox="0 0 300 70" fill="none" stroke-linecap="round"><path d="M8 62A210 210 0 0 1 292 62" stroke="#2e160a" stroke-width="2"/><path id="nArcP" d="M8 62A210 210 0 0 1 292 62" pathLength="100" stroke="#b9632f" stroke-width="2"/><circle id="nArcD" r="5" fill="#d27a3c"/></svg>
+      <div class="n" id="nN"></div></div>
+    <div id="nSide"><div class="h" id="nH"></div><div id="nList"></div><div class="w" id="nW"></div></div>
+  </div></div>
 
   <div class="panel" id="toast"><div class="ptitle">HEADS UP</div><div class="n" id="toastN"></div><div class="m" id="toastM"></div></div>
 
@@ -1634,17 +1651,42 @@ function stopMantra() {
 
 /* ---------- night mode ---------- */
 function isNight(now) { const n = CFG.nightMode; return !!(n && n.start && inWindow(now, n.start, n.end)); }
+const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function nightSun(now) { // the sunset this night began with and the sunrise that ends it, from the weather feed
+  const d = S.wx && S.wx.daily; const k = d && d.sunrise ? d.time.indexOf(isoDay(now)) : -1;
+  if (k < 0) return null;
+  const rise = new Date(d.sunrise[k]);
+  if (now < rise) return { set: k > 0 ? new Date(d.sunset[k - 1]) : new Date(new Date(d.sunset[k]) - DAY), rise };
+  return k + 1 < d.sunrise.length ? { set: new Date(d.sunset[k]), rise: new Date(d.sunrise[k + 1]) } : null;
+}
 function renderNight(now) {
   const ov = $('#nightOv'); const on = isNight(now) && Date.now() > S.nightPeek && !$('#alertOv').classList.contains('show') && !$('#mantraOv').classList.contains('show');
   ov.classList.toggle('show', on);
   if (!on) return;
   $('#nT').textContent = fmtTime(now);
   $('#nD').textContent = `${DOWL[now.getDay()]} · ${now.getDate()} ${MON[now.getMonth()]}`;
-  const t = S.events.find((e) => e.start > now && !e.allDay);
-  $('#nN').textContent = t ? `Next: ${t.title} · ${dayWord(t.start, now).toLowerCase()} ${fmtTime(t.start)}` : '';
+  const sun = nightSun(now);
+  $('#nArc').style.display = sun ? '' : 'none';
+  if (sun) { // how far through the night we are, sunset to sunrise
+    const p = Math.max(0, Math.min(1, (now - sun.set) / (sun.rise - sun.set))), path = $('#nArcP'), pt = path.getPointAtLength(path.getTotalLength() * p);
+    path.style.strokeDasharray = `${p * 100} 100`; $('#nArcD').setAttribute('cx', pt.x); $('#nArcD').setAttribute('cy', pt.y);
+    $('#nN').textContent = sun.rise > now ? `Sunrise ${fmtTime(sun.rise)} · ${rel(sun.rise - now)}` : '';
+  } else {
+    const t = S.events.find((e) => e.start > now && !e.allDay);
+    $('#nN').textContent = t ? `Next: ${t.title} · ${dayWord(t.start, now).toLowerCase()} ${fmtTime(t.start)}` : '';
+  }
+  // the coming day: tomorrow before midnight, today after it
+  const day = addDaysD(startOfDay(now), now.getHours() >= 12 ? 1 : 0);
+  const rows = holidaysOn(day).map((h) => ['FESTIVAL', h.title]).concat(eventsOn(day).filter((e) => e.allDay || e.end > now).map((e) => [e.allDay ? 'ALL DAY' : fmtTime(e.start), e.title]));
+  const MAX = 4, html = rows.length ? rows.slice(0, MAX).map((r) => `<div class="nRow"><b>${r[0]}</b><span>${esc(r[1])}</span></div>`).join('') + (rows.length > MAX ? `<div class="nRow q"><b></b><span>+${rows.length - MAX} more</span></div>` : '')
+    : '<div class="nRow q"><span>Nothing scheduled. Sleep well.</span></div>';
+  if ($('#nList').dataset.h !== html) { $('#nList').dataset.h = html; $('#nList').innerHTML = html; }
+  $('#nH').textContent = dayWord(day, now) + ' · ' + DOW[day.getDay()] + ' ' + day.getDate() + ' ' + MON[day.getMonth()];
+  const dl = S.wx && S.wx.daily, k = dl ? dl.time.indexOf(isoDay(day)) : -1;
+  $('#nW').textContent = k >= 0 ? `${(WX[dl.weather_code[k]] || ['—'])[0]} · ${Math.round(dl.temperature_2m_min[k])}° to ${Math.round(dl.temperature_2m_max[k])}°` : '';
   if (now.getSeconds() === 0 || !ov.dataset.placed) {
     ov.dataset.placed = 1; const nc = $('#nightClock');
-    const w = nc.offsetWidth || 500, h = nc.offsetHeight || 160; // drift within the current stage (landscape or portrait)
+    const w = nc.offsetWidth || 780, h = nc.offsetHeight || 220; // drift within the current stage (landscape or portrait)
     nc.style.left = (20 + Math.random() * Math.max(0, STAGE.w - w - 40)) + 'px'; nc.style.top = (60 + Math.random() * Math.max(0, STAGE.h - h - 120)) + 'px';
   }
 }
