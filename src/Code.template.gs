@@ -42,6 +42,14 @@ function doGet(e) {
       '<body style="background:#02050c;color:#8fb0cc;font:16px sans-serif;display:grid;place-items:center;height:95vh">' +
       '<div>NEXUS · locked. Open the link that includes the family access key.</div></body>').setTitle('Nexus');
   }
+  // JSON feed for a dashboard that renders itself (tools/piserver.py on a Raspberry Pi): …/exec?key=<key>&api=data
+  const q = (e && e.parameter) || {};
+  if (q.api === 'data') {
+    let body;
+    try { body = getData(key, q.force === '1'); }
+    catch (err) { body = JSON.stringify({ error: String((err && err.message) || err) }); }
+    return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+  }
   const cfg = 'window.FD_CONFIG=' + JSON.stringify(CONFIG).replace(/</g, '\\u003c') + ';window.FD_KEY=' + JSON.stringify(key) + ';';
   const html = HtmlService.createHtmlOutputFromFile('Index').getContent()
     .replace('"__RUNTIME_CONFIG__";', () => cfg); // a string, not a comment: Apps Script strips comments from HTML files

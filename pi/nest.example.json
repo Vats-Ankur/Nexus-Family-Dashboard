@@ -1,0 +1,9 @@
+{
+  "device_project_id": "00000000-0000-0000-0000-000000000000",
+  "client_id": "0000000000-example.apps.googleusercontent.com",
+  "subscription": "projects/your-cloud-project/subscriptions/your-topic-sub",
+  "seconds": 60,
+  "at_night": true,
+  "sound": true,
+  "person": false
+}

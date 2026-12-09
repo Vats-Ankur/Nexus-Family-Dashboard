@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nexus Dashboard
+Comment=Open the family dashboard full screen
+Exec=/home/pie/nexus/pi/kiosk.sh
+Icon=preferences-desktop-display
+Terminal=false
+Categories=Utility;

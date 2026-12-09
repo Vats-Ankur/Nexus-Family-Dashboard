@@ -64,8 +64,8 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#0c2a58 0%,transparent 
 #snd.on{color:var(--dim);border-color:var(--line)}
 
 /* ---------- clock reactor ---------- */
-#pClock{left:10px;top:54px;width:284px;height:300px}
-#reactor{position:absolute;left:50%;top:10px;width:240px;height:240px;margin-left:-120px}
+#pClock{left:10px;top:54px;width:var(--lw,284px);height:calc(300px + var(--xh,0px))}
+#reactor{position:absolute;left:50%;top:calc(10px + var(--xh,0px) / 2);width:240px;height:240px;margin-left:-120px}
 #reactor svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .spin{transform-origin:0 0;animation:spin 90s linear infinite}
 .spin.rev{animation-duration:50s;animation-direction:reverse}
@@ -85,7 +85,7 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#0c2a58 0%,transparent 
 #sky svg{width:18px;height:18px}
 
 /* ---------- next priority ---------- */
-#pNext{left:10px;top:362px;width:284px;height:112px;padding:10px 14px}
+#pNext{left:10px;top:calc(362px + var(--xh,0px));width:var(--lw,284px);height:112px;padding:10px 14px}
 #pNext.hot{background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(140deg,rgba(255,63,164,.9),rgba(255,63,164,.12) 40%,rgba(255,77,109,.7)) border-box}
 #pNext.hot .ptitle{color:var(--magenta)}
 #pNext.hot::before{background:var(--magenta)}
@@ -98,7 +98,7 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#0c2a58 0%,transparent 
 @keyframes breathe{50%{opacity:.25}}
 
 /* ---------- weather ---------- */
-#pWx{left:10px;top:482px;width:284px;height:108px;padding:10px 14px}
+#pWx{left:10px;top:calc(482px + var(--xh,0px));width:var(--lw,284px);height:108px;padding:10px 14px}
 #wxMain{display:flex;align-items:center;gap:10px;margin-top:6px}
 #wxMain svg{width:44px;height:44px;flex:none}
 .wxc{min-width:0;flex:1}
@@ -117,7 +117,7 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#0c2a58 0%,transparent 
 .wd svg{margin:1px 0 !important;width:18px !important;height:18px !important}
 
 /* ---------- week ---------- */
-#pWeek{left:304px;top:54px;width:646px;height:390px;padding:10px 10px 8px}
+#pWeek{left:calc(var(--lw,284px) + 20px);top:54px;right:10px;bottom:156px;padding:10px 10px 8px}
 #cols{position:absolute;left:10px;right:10px;top:30px;bottom:9px;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:minmax(0,1fr);gap:6px}
 .col{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:rgba(255,255,255,.018);border:1px solid var(--line2);cursor:pointer}
 .col.today{border-color:rgba(62,232,255,.6);background:linear-gradient(180deg,rgba(62,232,255,.10),rgba(62,232,255,.02) 40%);box-shadow:0 0 18px rgba(62,232,255,.15) inset}
@@ -148,7 +148,7 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#0c2a58 0%,transparent 
 .empty{font-family:var(--fd);font-size:7.5px;letter-spacing:2px;color:var(--faint);text-align:center;margin-top:18px;line-height:1.8}
 
 /* ---------- transmission ---------- */
-#pTx{left:304px;top:452px;width:646px;height:138px}
+#pTx{left:calc(var(--lw,284px) + 20px);right:10px;bottom:10px;height:138px}
 #txSide{position:absolute;left:0;top:0;bottom:0;width:28px;border-right:1px solid var(--line2);display:flex;align-items:center;justify-content:center}
 #txSide span{transform:rotate(-90deg);font-family:var(--fd);font-size:7.5px;letter-spacing:3px;color:var(--faint);white-space:nowrap}
 #txBody{position:absolute;left:40px;right:14px;top:10px;bottom:10px}
@@ -249,6 +249,18 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#0c2a58 0%,transparent 
 #nightClock .d{font-family:var(--fd);font-size:12px;letter-spacing:5px;color:#3d5d78;margin-top:4px}
 #nightClock .n{font-size:15px;color:#3d5d78;margin-top:12px}
 
+/* ---------- doorbell (Raspberry Pi kiosk with a Nest doorbell) ---------- */
+#bellOv{background:#01030a;z-index:47}
+#bellVid{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
+#bellTop{position:absolute;left:0;right:0;top:0;padding:14px 20px 26px;display:flex;align-items:center;gap:14px;background:linear-gradient(rgba(1,3,10,.9),transparent);font-family:var(--fd)}
+#bellTop .k{font-size:14px;letter-spacing:4px;color:var(--amber);font-weight:700}
+#bellState{font-size:10px;letter-spacing:2px;color:var(--dim)}
+#bellCount{margin-left:auto;font-size:10px;letter-spacing:2px;color:var(--text)}
+#bellBtns{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 16px;display:flex;gap:14px;justify-content:flex-end;background:linear-gradient(transparent,rgba(1,3,10,.9))}
+#bellBtns div{padding:14px 26px;font-family:var(--fd);font-size:12px;letter-spacing:3px;font-weight:700;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+#bellKeep{color:var(--text);background:rgba(62,232,255,.28)}
+#bellClose{color:#02050c;background:var(--amber)}
+
 #bootOv{background:var(--bg0);z-index:48;display:block;transition:opacity .8s}
 #bootOv.hide{opacity:0;pointer-events:none}
 #bootTxt{position:absolute;left:60px;top:150px;font-family:var(--fd);font-size:12px;letter-spacing:2px;line-height:2.1;color:var(--cyan);white-space:pre}
@@ -257,21 +269,20 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#0c2a58 0%,transparent 
 #bootBar{position:absolute;left:60px;right:60px;top:430px;height:3px;background:var(--line2)}
 #bootBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 12px var(--cyan);transition:width 2.2s cubic-bezier(.2,.7,.2,1)}
 
-/* ---------- portrait (tablet held upright): 600×960 stage ---------- */
-body.portrait #stage{width:600px;height:960px}
+/* ---------- portrait (tablet held upright): 600×960 stage, grown by fit() to the screen's shape ---------- */
 body.portrait #wxMini,body.portrait #snd.on{display:none}
 body.portrait #logo .t2{display:none}
 body.portrait #ticker{font-size:9.5px;letter-spacing:1.5px}
-body.portrait #pClock{left:10px;top:54px;width:284px;height:300px}
-body.portrait #pNext{left:304px;top:54px;width:286px;height:146px;padding:14px 16px}
+body.portrait #pClock{height:300px}
+body.portrait #pNext{left:calc(var(--lw,284px) + 20px);top:54px;width:auto;right:10px;height:146px;padding:14px 16px}
 body.portrait #pNext #nxTitle{font-size:20px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:10px}
 body.portrait #pNext #nxCount{margin-top:10px}
-body.portrait #pWx{left:304px;top:208px;width:286px;height:146px;padding:14px 16px}
+body.portrait #pWx{left:calc(var(--lw,284px) + 20px);top:208px;width:auto;right:10px;height:146px;padding:14px 16px}
 body.portrait #wxMain{margin-top:12px !important}
-body.portrait #pWeek{left:10px;top:362px;width:580px;height:448px}
+body.portrait #pWeek{left:10px;top:362px;right:10px;bottom:150px}
 body.portrait #cols{gap:4px}
 body.portrait .ev .nm{-webkit-line-clamp:3}
-body.portrait #pTx{left:10px;top:818px;width:580px;height:132px}
+body.portrait #pTx{left:10px;right:10px;bottom:10px;height:132px}
 body.portrait .q{font-size:17px}
 body.portrait .q.big{font-size:19px}
 body.portrait .dev{font-size:16px}
@@ -424,6 +435,8 @@ body.portrait #toast{left:20px;right:20px;width:auto}
       <div id="bGo">START THE DAY<i id="bCount"></i></div>
     </div>
   </div>
+
+  <div class="ov" id="bellOv"><video id="bellVid" autoplay playsinline></video><div id="bellTop"><span class="k">◉ SOMEONE AT THE DOOR</span><span id="bellState"></span><span id="bellCount"></span></div><div id="bellBtns"><div id="bellKeep">KEEP WATCHING</div><div id="bellClose">DISMISS ✕</div></div></div>
 
   <div class="ov" id="nightOv"><div id="nightClock"><div class="t" id="nT">--:--</div><div class="d" id="nD"></div><div class="n" id="nN"></div></div></div>
 
@@ -1102,6 +1115,13 @@ const AU = {
     if (kind === 'alert') { [880, 1174.7, 1568].forEach((f, i) => { this.tone(f, t + i * 0.18, 0.9, 0.2); this.tone(f * 2, t + i * 0.18, 0.5, 0.05); }); }
     else if (kind === 'soft') { this.tone(1318.5, t, 1.2, 0.12); this.tone(1975.5, t + 0.15, 1.4, 0.07); }
     else if (kind === 'sunrise') { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => { this.tone(f, t + i * 0.32, 2.6 - i * 0.2, 0.11); this.tone(f / 2, t + i * 0.32, 2.2, 0.04); }); }
+    else if (kind === 'door') { // a loud "ding-dong", twice: someone is at the door
+      [0, 1.7].forEach((d) => {
+        [[659.25, 0, 1.3], [523.25, 0.55, 1.9]].forEach(([f, at, len]) => {
+          this.tone(f, t + d + at, len, 0.42); this.tone(f * 2, t + d + at, len * 0.6, 0.14); this.tone(f * 3, t + d + at, len * 0.35, 0.06);
+        });
+      });
+    }
     else if (kind === 'bell') { [1, 2.76, 5.4, 8.93].forEach((m, i) => this.tone(392 * m, t, 3.2 - i * 0.6, 0.16 / (i + 1))); }
   },
   droneStart() {
@@ -1150,7 +1170,7 @@ function withTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => se
 function gas(fn, ...args) { return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args)); }
 async function apiData(force) {
   if (GAS) return JSON.parse(await withTimeout(gas('getData', window.FD_KEY || '', !!force), 45000));
-  const r = await withTimeout(fetch('api/data', { cache: 'no-store' }), 20000);
+  const r = await withTimeout(fetch('api/data' + (force ? '?force=1' : ''), { cache: 'no-store' }), 20000);
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 }
@@ -1718,15 +1738,26 @@ function tick() {
   if (now.getHours() === 3 && now.getMinutes() === 30 && now.getSeconds() === 0) location.reload();
 }
 
-/* Layout follows how the tablet is held: 960×600 landscape stage, or 600×960 portrait stage. */
+/* Layout follows how the screen is held and shaped: a 960×600 landscape stage or a 600×960 portrait stage,
+   grown along one side to the screen's own proportions (up to 2.4:1) so the panels fill it, then scaled to fit. */
 const STAGE = { w: 960, h: 600 };
 function fit() {
   const portrait = innerHeight > innerWidth * 1.05;
-  const changed = portrait !== document.body.classList.contains('portrait');
+  const long = Math.max(innerWidth, innerHeight), short = Math.max(1, Math.min(innerWidth, innerHeight));
+  const ratio = long / short;
+  const a = ratio >= 1.6 ? Math.round(Math.min(600 * ratio, 1440)) : 960; // stage's long side
+  const b = ratio >= 1.6 ? 600 : Math.round(960 / ratio);                 // stage's short side
+  const w = portrait ? b : a, h = portrait ? a : b;
+  const changed = portrait !== document.body.classList.contains('portrait') || w !== STAGE.w || h !== STAGE.h;
   document.body.classList.toggle('portrait', portrait);
-  STAGE.w = portrait ? 600 : 960; STAGE.h = portrait ? 960 : 600;
-  const s = Math.min(innerWidth / STAGE.w, innerHeight / STAGE.h);
-  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`;
+  STAGE.w = w; STAGE.h = h;
+  const st = $('#stage').style;
+  st.width = w + 'px'; st.height = h + 'px';
+  // extra room: landscape widens the left column by a quarter of it and the timeline by the rest; extra height goes to the clock and timeline
+  st.setProperty('--lw', Math.round(284 + (portrait ? (w - 600) / 2 : (w - 960) / 4)) + 'px');
+  st.setProperty('--xh', (portrait ? 0 : h - 600) + 'px');
+  const s = Math.min(innerWidth / w, innerHeight / h);
+  st.transform = `translate(-50%,-50%) scale(${s})`;
   if (changed && S.events) { try { renderWeek(); } catch (e) {} setTimeout(() => { try { renderWeek(); } catch (e) {} }, 400); delete $('#nightOv').dataset.placed; }
 }
 function stars() {
@@ -1748,6 +1779,61 @@ function ticks() {
   let p = '';
   for (let i = 0; i < 16; i++) p += `<ellipse cx="0" cy="-150" rx="16" ry="48" fill="none" stroke="#ffc54d" stroke-opacity=".28" transform="rotate(${i * 22.5})"/>`;
   $('#petals').innerHTML = p;
+}
+
+/* Doorbell: when the Nest doorbell is pressed, its live video and sound take over the screen for a while.
+   Listen-only: Google's API has no way to talk back. The Pi's server (tools/nest.py) does the Google side. */
+const BELL = { last: store.get('nx-bell', null), pc: null, session: null, until: 0, max: 0, timer: null };
+function bellPost(path, body) {
+  return fetch(path, { method: 'POST', headers: { 'x-nexus': '1', 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }).then((r) => r.json());
+}
+async function bellPoll() {
+  try {
+    const r = await (await fetch('api/doorbell', { cache: 'no-store' })).json();
+    S.bellErr = r.error || null;
+    const g = r.ring;
+    if (g && g.id !== BELL.last && Date.now() - g.at < 120000) { BELL.last = g.id; store.set('nx-bell', g.id); bellShow(); }
+  } catch (e) {}
+}
+async function bellShow() {
+  const D = CFG.doorbell;
+  if (!D.atNight && isNight(new Date())) return;
+  bellHide();
+  $('#bellOv').classList.add('show'); $('#bellState').textContent = 'CONNECTING…';
+  BELL.until = Date.now() + D.seconds * 1000; BELL.max = Date.now() + 285000; // the doorbell ends a stream after 5 minutes
+  BELL.timer = setInterval(bellTick, 500); bellTick();
+  if (D.sound) AU.chime('door');
+  const v = $('#bellVid'); v.muted = !D.sound;
+  try {
+    const pc = BELL.pc = new RTCPeerConnection();
+    // the order Google asks for: audio, video, then a data channel; both media receive-only
+    pc.addTransceiver('audio', { direction: 'recvonly' }); pc.addTransceiver('video', { direction: 'recvonly' }); pc.createDataChannel('dataSendChannel');
+    pc.ontrack = (e) => { const ms = v.srcObject || new MediaStream(); ms.addTrack(e.track); v.srcObject = ms; const pl = v.play(); if (pl && pl.catch) pl.catch(() => {}); };
+    pc.onconnectionstatechange = () => {
+      if (BELL.pc !== pc) return;
+      if (pc.connectionState === 'connected') $('#bellState').textContent = 'LIVE';
+      else if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') $('#bellState').textContent = 'VIDEO LOST';
+    };
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise((res) => { if (pc.iceGatheringState === 'complete') return res(); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') res(); }); setTimeout(res, 1500); });
+    const a = await bellPost('api/doorbell/stream', { offerSdp: pc.localDescription.sdp });
+    if (BELL.pc !== pc) { if (a.mediaSessionId) bellPost('api/doorbell/stop', { mediaSessionId: a.mediaSessionId }).catch(() => {}); return; } // dismissed meanwhile
+    if (!a.answerSdp) throw new Error(a.error || 'no answer');
+    BELL.session = a.mediaSessionId;
+    await pc.setRemoteDescription({ type: 'answer', sdp: a.answerSdp });
+  } catch (e) { $('#bellState').textContent = 'NO VIDEO · ' + String((e && e.message) || e).slice(0, 70).toUpperCase(); }
+}
+function bellTick() {
+  const left = Math.max(0, Math.ceil((BELL.until - Date.now()) / 1000));
+  $('#bellCount').textContent = 'CLOSES IN ' + left + ' S';
+  if (left <= 0) bellHide();
+}
+function bellHide() {
+  clearInterval(BELL.timer);
+  const pc = BELL.pc; BELL.pc = null;
+  if (pc) { try { pc.close(); } catch (e) {} }
+  if (BELL.session) { bellPost('api/doorbell/stop', { mediaSessionId: BELL.session }).catch(() => {}); BELL.session = null; }
+  $('#bellVid').srcObject = null; $('#bellOv').classList.remove('show');
 }
 
 let wakeLock = null;
@@ -1773,10 +1859,22 @@ function init() {
   $('#syncDot').parentNode.onclick = () => {
     const v = AU.voices(); const langs = [...new Set(v.map((x) => x.lang))].join(', ') || 'none';
     $('#toastN').textContent = 'Diagnostics';
-    $('#toastM').textContent = `Source: ${GAS ? 'Google Apps Script' : 'local preview'} · Events: ${S.events.length} · Holidays: ${S.holidays.length} · Last error: ${S.syncErr || 'none'} · Weather: ${S.wxErr || (S.wx ? 'ok' : 'waiting')} · US holidays: ${S.holidayInfo || '?'} · Audio: ${S.audioErr || 'ok'} · Hindi voice: ${AU.pick('hi') ? 'yes' : 'no'} · Voices: ${langs}`;
+    $('#toastM').textContent = `Source: ${GAS ? 'Google Apps Script' : (CFG.source || 'local preview')} · Events: ${S.events.length} · Holidays: ${S.holidays.length} · Last error: ${S.syncErr || 'none'} · Weather: ${S.wxErr || (S.wx ? 'ok' : 'waiting')} · US holidays: ${S.holidayInfo || '?'} · Audio: ${S.audioErr || 'ok'} · Doorbell: ${CFG.doorbell ? (S.bellErr || 'ok') : 'off'} · Hindi voice: ${AU.pick('hi') ? 'yes' : 'no'} · Voices: ${langs}`;
     $('#toast').classList.add('show');
   };
   $('#logo').onclick = () => { $('#bootOv').classList.remove('hide'); boot(); loadData(true); loadWeather(); }; // tap logo = sync now
+  if (CFG.kiosk) { // Raspberry Pi kiosk: hold the logo for 3 seconds to close the dashboard and get the desktop back
+    let hold = null; const lg = $('#logo');
+    lg.addEventListener('pointerdown', () => { hold = setTimeout(() => fetch('api/exit', { method: 'POST', headers: { 'x-nexus': '1' } }).catch(() => {}), 3000); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => lg.addEventListener(ev, () => clearTimeout(hold)));
+    addEventListener('contextmenu', (e) => e.preventDefault());
+    AU.unlock(); // the kiosk browser allows autoplay, so sound needs no first tap
+  }
+  if (CFG.doorbell) {
+    $('#bellClose').onclick = bellHide;
+    $('#bellKeep').onclick = () => { BELL.until = Math.min(BELL.max, Date.now() + 60000); bellTick(); };
+    setInterval(bellPoll, 2000);
+  }
   $('#txSlide').onclick = () => { showSlide(slideI + 1); clearInterval(slideTimer); slideTimer = setInterval(() => showSlide(slideI + 1), 20000); };
   document.addEventListener('visibilitychange', keepAwake); keepAwake();
 

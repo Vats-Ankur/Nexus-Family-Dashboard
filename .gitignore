@@ -1,5 +1,10 @@
 # Private: family access key, settings (calendar IDs, Drive links) and the builds that contain them
 access-key.txt
+exec-url.txt
+bt-speaker.txt
+/nest.json
+nest-secrets.json
+cache/
 src/config.local.json
 dist/
 

@@ -1,0 +1,14 @@
+[Unit]
+Description=Nexus Family Deck (local dashboard server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pie
+WorkingDirectory=/home/pie/nexus
+ExecStart=/usr/bin/python3 tools/piserver.py 8787
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
