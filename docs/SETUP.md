@@ -109,6 +109,7 @@ Tested on a Lenovo TAB3 8 (Android 6, WebView 95) with Fully Kiosk Browser 1.61.
 - *Advanced Web → Keep Screen On*: on.
 - *Device Management → Launch on Boot*: on.
 - *Web Auto Reload*: reload on network reconnect, and 60 s after a page error.
+- *Web Auto Reload → Auto Reload on Idle*: `21600` (every 6 hours without a touch). Under Apps Script the page cannot safely reload itself, so this is what gives it a fresh start and picks up a new deployment.
 - Fullscreen; *Device Management → Screen Orientation*: **Auto**, so the layout follows the tablet. Also turn on Android's **Auto‑rotate** (quick settings).
 - *Unlock Screen*: **off**. When on, it disables the Android lock screen entirely.
 

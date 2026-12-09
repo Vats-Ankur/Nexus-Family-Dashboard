@@ -33,6 +33,17 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#0c2a58 0%,transparent 
 #stage{position:absolute;left:50%;top:50%;width:960px;height:600px;transform:translate(-50%,-50%);transform-origin:50% 50%}
 #scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);z-index:50}
 
+/* lite: an old or small device (2 GB of memory or less, or "lite": true in the settings). The moving star field, the tilted
+   floor grid and the glows are what a weak graphics chip tears or runs out of memory on, so they are stilled or dropped. */
+body.lite #stars,body.lite .spin,body.lite .play::before,body.lite #briefOv .rays,body.lite .hotPulse,body.lite .ev.imp::after{animation:none}
+body.lite #floor,body.lite #scan{display:none}
+body.lite [style*="drop-shadow"]{filter:none !important}
+body.lite #cTime,body.lite #nightClock .t,body.lite .dev,body.lite #mLines .ln.on,body.lite #bBox .hi{text-shadow:none}
+/* Every redraw costs the old tablet's web view a little memory it never gives back (about 380 MB a day at 12 frames a second),
+   so low-power mode draws only when something changes: no gliding seconds ring, no blinking marker, no fades. */
+body.lite *,body.lite *::before,body.lite *::after{transition:none !important}
+body.lite #ticker .car{animation:none}
+
 /* ---------- panels ---------- */
 .panel{position:absolute;border:1px solid transparent;
   background:linear-gradient(var(--panel),var(--panel)) padding-box,
@@ -498,6 +509,8 @@ const CFG = Object.assign({
    helpers
    ===================================================================== */
 const $ = (s) => document.querySelector(s);
+/* Write to the page only when the value changed. Old Android web views leak a little on every rewrite, and the clock ticks 86,400 times a day. */
+const put = (sel, v, html) => { const el = $(sel); if (el._v === v) return; el._v = v; if (html) el.innerHTML = v; else el.textContent = v; };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -1283,10 +1296,10 @@ async function loadWeather() {
 function renderClock(now) {
   let h = now.getHours(); const m = pad(now.getMinutes()); let ap = '';
   if (CFG.hour12) { ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; }
-  $('#cTime').innerHTML = `${CFG.hour12 ? h : pad(h)}:${m}${ap ? `<span class="ap">${ap}</span>` : ''}`;
-  $('#cSec').textContent = ':' + pad(now.getSeconds());
-  $('#cDay').textContent = DOWL[now.getDay()];
-  $('#cDate').textContent = `${pad(now.getDate())} ${MON[now.getMonth()]} ${now.getFullYear()}`;
+  put('#cTime', `${CFG.hour12 ? h : pad(h)}:${m}${ap ? `<span class="ap">${ap}</span>` : ''}`, true);
+  put('#cSec', ':' + pad(now.getSeconds()));
+  put('#cDay', DOWL[now.getDay()]);
+  put('#cDate', `${pad(now.getDate())} ${MON[now.getMonth()]} ${now.getFullYear()}`);
   const arc = $('#secArc'), C = 622.04, s = now.getSeconds();
   if (s === 0) { arc.style.transition = 'none'; arc.style.strokeDashoffset = C; void arc.getBoundingClientRect(); arc.style.transition = ''; }
   arc.style.strokeDashoffset = C * (1 - (s === 0 ? 0 : s) / 60);
@@ -1391,27 +1404,34 @@ function nextTarget(now) {
   return imp ? { e: imp, imp: true } : (upcoming.find((e) => !(e.allDay && e.start <= now)) ? { e: upcoming.find((e) => !(e.allDay && e.start <= now)), imp: false } : null);
 }
 
+let nxParts = null;
 function renderNext(now) {
   const t = nextTarget(now); const p = $('#pNext');
   if (!t) {
     p.classList.remove('hot'); p.querySelector('.hotPulse')?.remove();
-    $('#nxLbl').textContent = 'NEXT PRIORITY';
-    $('#nxTitle').textContent = S.configured ? 'All clear' : 'Calendar not linked yet';
-    $('#nxMeta').textContent = S.configured ? 'No upcoming events in the next 45 days' : 'Check CALENDARS in Code.gs';
-    $('#nxCount').innerHTML = ''; return;
+    put('#nxLbl', 'NEXT PRIORITY');
+    put('#nxTitle', S.configured ? 'All clear' : 'Calendar not linked yet');
+    put('#nxMeta', S.configured ? 'No upcoming events in the next 45 days' : 'Check CALENDARS in Code.gs');
+    put('#nxCount', '', true); nxParts = null; return;
   }
   const e = t.e;
   const soon = t.imp && e.start - now < 3 * DAY;
-  p.classList.toggle('hot', soon);
+  if (p.classList.contains('hot') !== soon) p.classList.toggle('hot', soon);
   if (soon && !p.querySelector('.hotPulse')) p.insertAdjacentHTML('afterbegin', '<div class="hotPulse"></div>');
   if (!soon) p.querySelector('.hotPulse')?.remove();
-  $('#nxLbl').textContent = t.imp ? 'NEXT PRIORITY' : 'NEXT EVENT';
-  $('#nxTitle').textContent = e.title;
-  $('#nxMeta').textContent = `${e.who.toUpperCase()} · ${dayWord(e.start, now)}${e.allDay ? '' : ' ' + fmtTime(e.start)}${e.loc ? ' · ' + e.loc.split(',')[0] : ''}`;
+  put('#nxLbl', t.imp ? 'NEXT PRIORITY' : 'NEXT EVENT');
+  put('#nxTitle', e.title);
+  put('#nxMeta', `${e.who.toUpperCase()} · ${dayWord(e.start, now)}${e.allDay ? '' : ' ' + fmtTime(e.start)}${e.loc ? ' · ' + e.loc.split(',')[0] : ''}`);
   let ms = Math.max(0, e.start - now);
   const d = Math.floor(ms / DAY); ms -= d * DAY; const h = Math.floor(ms / 3600000); ms -= h * 3600000;
   const m = Math.floor(ms / 60000); const s = Math.floor((ms - m * 60000) / 1000);
-  $('#nxCount').innerHTML = `T-MINUS ${d ? `<b>${pad(d)}</b>D` : ''}<b>${pad(h)}</b>H<b>${pad(m)}</b>M<b>${pad(s)}</b>S`;
+  /* The digits live in fixed slots; only the text of a slot that changed is touched.
+     In low-power mode the seconds appear only for the last ten minutes: the old tablet's web view keeps
+     a few kB of memory on every redraw of this panel, about 400 MB a day at one redraw a second. */
+  const secs = !document.body.classList.contains('lite') || (!d && !h && m < 10);
+  const frame = `T-MINUS ${d ? '<b> </b>D' : ''}<b> </b>H<b> </b>M${secs ? '<b> </b>S' : ''}`;
+  if ($('#nxCount')._v !== frame || !nxParts) { put('#nxCount', frame, true); nxParts = [...$('#nxCount').querySelectorAll('b')].map((b) => b.firstChild); }
+  (d ? [d, h, m, s] : [h, m, s]).slice(0, nxParts.length).forEach((v, i) => { const t = pad(v); if (nxParts[i].data !== t) nxParts[i].data = t; });
 }
 
 function syncStatus() {
@@ -1859,7 +1879,9 @@ function tick() {
   if (now.getSeconds() === 0) { renderWeek(); scheduled(now); }
   const dk = dayKey(now);
   if (dk !== S.dayKey) { if (S.dayKey) { renderAll(); startCarousel(); } S.dayKey = dk; }
-  if (now.getHours() === 3 && now.getMinutes() === 30 && now.getSeconds() === 0) location.reload();
+  // A fresh start each night. Not under Apps Script: there the page lives in a frame that comes back blank and white when
+  // reloaded, and stays that way. The kiosk browser does the reloading instead (docs/SETUP.md).
+  if (now.getHours() === 3 && now.getMinutes() === 30 && now.getSeconds() === 0) { if (GAS) { renderAll(); startCarousel(); } else location.reload(); }
 }
 
 /* Layout follows how the screen is held and shaped: a 960×600 landscape stage or a 600×960 portrait stage,
@@ -1973,6 +1995,7 @@ async function keepAwake() {
 
 function init() {
   $('#ttl').textContent = CFG.title || 'NEXUS'; $('#sub').textContent = CFG.subtitle || 'FAMILY COMMAND DECK';
+  if (CFG.lite === true || (CFG.lite !== false && navigator.deviceMemory && navigator.deviceMemory <= 2)) document.body.classList.add('lite');
   fit(); stars(); ticks(); addEventListener('resize', fit);
   addEventListener('orientationchange', () => { setTimeout(fit, 250); setTimeout(fit, 800); });
   // re-fit the day columns ("+N MORE") once web fonts have loaded and text has its final size

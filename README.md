@@ -97,6 +97,7 @@ All settings live in `src/config.local.json` (git‑ignored). Start from [`src/c
 | `reminderMinutes`, `headsUpMinutes` | Alert stages (default 24 h / 3 h / 1 h) and the heads‑up toast. |
 | `mantraAudio` | Google Drive share links for the recordings in `audio/`. |
 | `mantraAutoplay`, `morningBriefing` | Schedule (default 06:30 / 19:00, briefing 07:15). |
+| `lite` | `true` stills the moving background and drops the glows for a weak device; `false` keeps them. Left out, devices with 2 GB of memory or less get it by themselves. |
 | `effects` | `false` turns the festival and weather footage off. |
 | `aarti` | Links to aarti recordings: `{"krishna": "…", "lakshmi": "…", "durga": "…"}`. On the Pi, files in `audio/` are found by themselves. |
 | `nightMode` | Dim clock window, e.g. `{"start":"22:30","end":"05:30"}`, or `null` to stay bright. |
