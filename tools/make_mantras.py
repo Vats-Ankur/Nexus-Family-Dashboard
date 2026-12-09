@@ -2,8 +2,8 @@
 
 Needs: pip install edge-tts numpy miniaudio lameenc truststore
 Usage: python tools/make_mantras.py [--voice mr-IN-AarohiNeural] [--only gayatri,ganesha]
-Writes audio/<id>.mp3 and audio/marks.json (start time of every line, so the dashboard highlights in sync).
-The mantra texts are read from src/dashboard.html, so the recordings always match the screen.
+Writes core/audio/<id>.mp3 and core/audio/marks.json (start time of every line, so the dashboard highlights in sync).
+The mantra texts are read from core/dashboard.html, so the recordings always match the screen.
 """
 import argparse
 import asyncio
@@ -23,12 +23,12 @@ import miniaudio
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "audio"
+OUT = ROOT / "core" / "audio"
 SR = 24000
 
 
 def load_mantras():
-    js = (ROOT / "src" / "dashboard.html").read_text(encoding="utf-8")
+    js = (ROOT / "core" / "dashboard.html").read_text(encoding="utf-8")
     block = js[js.index("const MANTRAS = {"): js.index("const QUOTES")]
     out = []
     for m in re.finditer(r"\{ id: '(\w+)'.*?reps: (\d+),\s*lines: \[(.*?)\]\],", block, re.S):

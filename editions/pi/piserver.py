@@ -1,6 +1,6 @@
 """Raspberry Pi server: serves the dashboard locally, with calendar data from the Apps Script JSON feed.
 
-Usage:  python3 tools/piserver.py [port]        then open http://127.0.0.1:8787
+Usage:  python3 editions/pi/piserver.py [port]        then open http://127.0.0.1:8787
 
 The page, settings and mantra recordings come from this folder; weather comes straight from Open-Meteo.
 Only the calendar events are fetched from Google:  <exec URL>?key=<access key>&api=data
@@ -20,10 +20,10 @@ from pathlib import Path
 
 import nest
 
-ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "src"
-AUDIO = ROOT / "audio"
-MEDIA = ROOT / "media"  # festival and weather footage, fetched by tools/get_media.py
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "core"
+AUDIO = SRC / "audio"
+MEDIA = ROOT / "media"  # festival and weather footage, fetched by editions/pi/get_media.py
 EXTRA = ROOT / "calendars"  # private .ics files added to the feed
 CACHE = ROOT / "cache"
 DATA_TTL = 60  # seconds a calendar answer is reused
@@ -226,9 +226,9 @@ class H(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)) or b"{}")
         except ValueError:
             body = {}
-        if self.path == "/api/exit":  # the logo was held: stop pi/kiosk.sh and its browser, leaving the desktop
+        if self.path == "/api/exit":  # the logo was held: stop editions/pi/kiosk.sh and its browser, leaving the desktop
             self.send("{}", "application/json")
-            subprocess.run(["pkill", "-f", "nexus/pi/kiosk.sh"])
+            subprocess.run(["pkill", "-f", "editions/pi/kiosk.sh"])
             subprocess.run(["pkill", "-x", "chromium"])
             return
         if self.path == "/api/doorbell/test":  # pretend the bell was pressed, to check the screen

@@ -1,6 +1,6 @@
 """One-time Google sign-in for the Nest doorbell. Run it yourself, in a terminal on the Pi:
 
-    python3 ~/nexus/tools/nest_auth.py
+    python3 ~/nexus/editions/pi/nest_auth.py
 
 It asks for the OAuth client secret, gives you a link to open while signed in as the doorbell's owner,
 and takes the address Google sends you to afterwards. What it stores (nest-secrets.json, readable only

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Full-screen dashboard on the Pi's touchscreen. Started from ~/.config/labwc/autostart.
-# Waits for tools/piserver.py, then keeps Chromium running: if it ever exits, it comes back.
+# Waits for piserver.py, then keeps Chromium running: if it ever exits, it comes back.
 # To leave it, hold the NEXUS logo for 3 seconds; the "Nexus Dashboard" desktop icon starts it again.
 URL=http://127.0.0.1:8787/
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/nexus-kiosk.lock"

@@ -1,7 +1,7 @@
 """Google Nest doorbell for the Pi dashboard: ring events and the live video stream.
 
-Uses Google's Smart Device Management API. Settings are in nest.json (see pi/nest.example.json),
-the sign-in made by tools/nest_auth.py is in nest-secrets.json; both stay on the Pi, out of git.
+Uses Google's Smart Device Management API. Settings are in nest.json (see editions/pi/nest.example.json),
+the sign-in made by editions/pi/nest_auth.py is in nest-secrets.json; both stay on the Pi, out of git.
 
   - A background thread pulls the Pub/Sub subscription and remembers the latest ring.
   - stream() swaps the browser's WebRTC offer for the doorbell's answer; stop() ends the stream.
@@ -18,7 +18,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 CONF = ROOT / "nest.json"
 SECRETS = ROOT / "nest-secrets.json"
 SDM = "https://smartdevicemanagement.googleapis.com/v1"
@@ -72,7 +72,7 @@ def access_token() -> str:
             return _token["value"]
         c, s = load(CONF), load(SECRETS)
         if not s.get("refresh_token"):
-            raise RuntimeError("not signed in: run tools/nest_auth.py")
+            raise RuntimeError("not signed in: run editions/pi/nest_auth.py")
         r = call(TOKEN_URL, {"client_id": c["client_id"], "client_secret": s["client_secret"],
                              "refresh_token": s["refresh_token"], "grant_type": "refresh_token"}, form=True)
         _token.update(value=r["access_token"], expires=time.time() + int(r.get("expires_in", 3600)))

@@ -7,7 +7,9 @@ nest-secrets.json
 cache/
 calendars/
 media/
-src/config.local.json
+core/config.local.json
+core/audio/doorbell.mp3
+core/audio/aarti-*.mp3
 dist/
 
 # Python

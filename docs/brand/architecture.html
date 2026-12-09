@@ -31,10 +31,10 @@ svg{position:absolute;inset:0;pointer-events:none}
 <div class="c y" style="left:72px;top:540px;width:266px;height:150px"><h>Raspberry Pi 5</h><p>800×480 touchscreen. Chromium in kiosk mode, started at boot.</p></div>
 <div class="c k s" style="left:72px;top:760px;width:266px;height:84px"><h>Bluetooth speaker</h><p>Mantras, doorbell voice, aarti.</p></div>
 
-<div class="c b" style="left:480px;top:160px;width:500px;height:140px"><h>Google Apps Script web app</h><p><code>Code.gs</code> + <code>Index.html</code>, built by <code>tools/build.py</code>. Every call must carry the family access key.</p></div>
+<div class="c b" style="left:480px;top:160px;width:500px;height:140px"><h>Google Apps Script web app</h><p><code>Code.gs</code> + <code>Index.html</code>, built by <code>editions/tablet/build.py</code>. Every call must carry the family access key.</p></div>
 <div class="c p" style="left:480px;top:356px;width:500px;height:128px"><h>dashboard.html · the whole interface</h><p>One file, no dependencies: calendar parser, Panchang festival engine, mantra player, festival footage, night clock.</p></div>
 <div class="c g" style="left:480px;top:540px;width:500px;height:150px"><h>piserver.py · on the Pi</h><p>Local server at <code>127.0.0.1:8787</code>. Caches every answer, so the screen keeps working when the internet drops. <code>nest.py</code> watches the doorbell.</p></div>
-<div class="c o s" style="left:480px;top:760px;width:156px;height:104px"><h>audio/</h><p>Mantras, doorbell voice, aarti</p></div>
+<div class="c o s" style="left:480px;top:760px;width:156px;height:104px"><h>core/audio/</h><p>Mantras, doorbell voice, aarti</p></div>
 <div class="c o s" style="left:652px;top:760px;width:156px;height:104px"><h>media/</h><p>Festival and weather footage</p></div>
 <div class="c o s" style="left:824px;top:760px;width:156px;height:104px"><h>calendars/</h><p>School planner and other .ics files</p></div>
 
@@ -42,7 +42,7 @@ svg{position:absolute;inset:0;pointer-events:none}
 <div class="c b" style="left:1126px;top:292px;width:398px;height:100px"><h>Google Drive</h><p>Mantra recordings for the tablet.</p></div>
 <div class="c g" style="left:1126px;top:424px;width:398px;height:100px"><h>Open-Meteo</h><p>Weather, sunrise and sunset. Free, no key.</p></div>
 <div class="c k" style="left:1126px;top:556px;width:398px;height:100px"><h>Nest doorbell</h><p>Google Smart Device Management: rings and live video.</p></div>
-<div class="c w" style="left:1126px;top:760px;width:398px;height:104px"><h>Pixabay · Wikimedia Commons</h><p>Free stock footage, fetched once by <code>tools/get_media.py</code>.</p></div>
+<div class="c w" style="left:1126px;top:760px;width:398px;height:104px"><h>Pixabay · Wikimedia Commons</h><p>Free stock footage, fetched once by <code>editions/pi/get_media.py</code>.</p></div>
 
 <svg viewBox="0 0 1600 960">
  <defs>

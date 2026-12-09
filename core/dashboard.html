@@ -1690,7 +1690,7 @@ function stopMantra() {
 }
 
 /* ---------- festival and weather footage: a clip for the festival of the open day, rain and snow from the weather ----------
-   The clips are stock footage kept in media/ on the device (tools/get_media.py fetches them); the server lists them in CFG.media
+   The clips are stock footage kept in media/ on the device (editions/pi/get_media.py fetches them); the server lists them in CFG.media
    as { name: { src, scene } }. A scene is a full picture behind a see-through day panel; any other clip is shot on black and
    laid over the screen so only its light shows. Without media/ nothing plays. */
 const FX = (() => {
@@ -1733,7 +1733,7 @@ function fxSync(now) {
 }
 
 /* ---------- aarti: a button in the day panel on Janmashtami, Diwali and Navratri ----------
-   CFG.aarti = { krishna | lakshmi | durga: link to a recording }. On the Pi a recording saved as audio/aarti-<name>.mp3 is
+   CFG.aarti = { krishna | lakshmi | durga: link to a recording }. On the Pi a recording saved as core/audio/aarti-<name>.mp3 is
    picked up by itself. The button shows only when there is a recording to play. */
 const AARTI = (() => {
   const LIST = [[/janmashtami/i, 'krishna', 'KUNJ BIHARI AARTI'], [/diwali · lakshmi|lakshmi puja|deepavali/i, 'lakshmi', 'LAKSHMI MATA AARTI'],
@@ -1880,7 +1880,7 @@ function tick() {
   const dk = dayKey(now);
   if (dk !== S.dayKey) { if (S.dayKey) { renderAll(); startCarousel(); } S.dayKey = dk; }
   // A fresh start each night. Not under Apps Script: there the page lives in a frame that comes back blank and white when
-  // reloaded, and stays that way. The kiosk browser does the reloading instead (docs/SETUP.md).
+  // reloaded, and stays that way. The kiosk browser does the reloading instead (editions/tablet/README.md).
   if (now.getHours() === 3 && now.getMinutes() === 30 && now.getSeconds() === 0) { if (GAS) { renderAll(); startCarousel(); } else location.reload(); }
 }
 
@@ -1928,7 +1928,7 @@ function ticks() {
 }
 
 /* Doorbell: when the Nest doorbell is pressed, its live video and sound take over the screen for a while.
-   Listen-only: Google's API has no way to talk back. The Pi's server (tools/nest.py) does the Google side. */
+   Listen-only: Google's API has no way to talk back. The Pi's server (editions/pi/nest.py) does the Google side. */
 const BELL = { last: store.get('nx-bell', null), pc: null, session: null, until: 0, max: 0, timer: null };
 function bellPost(path, body) {
   return fetch(path, { method: 'POST', headers: { 'x-nexus': '1', 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }).then((r) => r.json());

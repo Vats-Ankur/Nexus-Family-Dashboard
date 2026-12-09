@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 User=pie
 WorkingDirectory=/home/pie/nexus
-ExecStart=/usr/bin/python3 tools/piserver.py 8787
+ExecStart=/usr/bin/python3 editions/pi/piserver.py 8787
 Restart=always
 RestartSec=3
 

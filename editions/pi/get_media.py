@@ -5,7 +5,7 @@ Wikimedia Commons (Jonoikobangali, CC BY-SA 3.0; Brahmacharini: CC BY 2.0). None
 passed on from here, so they are not in this repository: this script downloads them into media/ (git-ignored) on each machine.
 
 Needs: ffmpeg on the PATH.
-Usage: python tools/get_media.py [name ...]     ->  media/<name>.mp4 or media/<name>.scene.mp4
+Usage: python editions/pi/get_media.py [name ...]     ->  media/<name>.mp4 or media/<name>.scene.mp4
 
 A plain clip is shot on black and is laid over the day panel so only its light shows (fireworks, snow, rain).
 A .scene clip is a full picture that plays behind a see-through day panel (Santa over the clouds, Maa Durga on her lion).
@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 OUT, RAW = ROOT / "media", ROOT / "cache" / "media-src"
 V, P = "https://cdn.pixabay.com/video/", "https://cdn.pixabay.com/photo/"
 ENC = ["-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "23", "-preset", "slow", "-an", "-movflags", "+faststart"]

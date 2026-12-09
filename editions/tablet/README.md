@@ -1,6 +1,18 @@
-# Setup guide
+# NEXUS · Android tablet edition
 
-From a fresh clone to a dashboard running on the tablet: about 30 minutes.
+An old Android tablet in a kiosk browser, served by a free Google Apps Script web app. Nothing to host, nothing to keep running at home.
+
+From a fresh clone to a dashboard running on the tablet: about 30 minutes. For a Raspberry Pi with a touchscreen, see the [Raspberry Pi edition](../pi/README.md).
+
+**In this folder**
+
+| File | What it is |
+|---|---|
+| `build.py` | Builds `dist/Code.gs` and `dist/Index.html`, the two files you paste into Apps Script. |
+| `Code.template.gs` | The Apps Script backend: calendars, weather and audio proxy, access key check. |
+| `NOTES.md` | Getting an old tablet ready: updates, bloat, battery. |
+
+The dashboard itself is shared with the Pi edition: [`core/dashboard.html`](../../core/dashboard.html).
 
 **Contents**
 1. [Configure and build](#1-configure-and-build)
@@ -22,11 +34,11 @@ From a fresh clone to a dashboard running on the tablet: about 30 minutes.
 ## 1. Configure and build
 
 ```bash
-python tools/build.py
+python editions/tablet/build.py
 ```
 
 The first run creates two files, both git‑ignored:
-- `src/config.local.json`, copied from the example;
+- `core/config.local.json`, copied from the example;
 - `access-key.txt`, a random family access key.
 
 Edit `config.local.json`:
@@ -89,7 +101,7 @@ The script reads the calendars listed in `calendars`. To show a calendar from **
 
 ## 4. Mantra recordings
 
-`audio/` already contains 8 recordings, and `audio/marks.json` holds their line timings.
+`core/audio/` already contains 8 recordings, and `core/audio/marks.json` holds their line timings.
 
 1. Upload the MP3s to Google Drive. For each one: right‑click → **Share** → *General access: Anyone with the link* → **Copy link**.
 2. Paste each link into `mantraAudio` in `config.local.json`, keyed by file name (`gayatri`, `karagre`, `ganesha`, `asato`, `shanti`, `deepa`, `mahamrityunjaya`, `sarve`).
@@ -129,6 +141,10 @@ adb shell input text '<your key>'
 - Turn the tablet: the dashboard switches between the landscape and portrait layouts.
 - Tap **LIVE** for diagnostics.
 
+**Low-power mode**
+
+A tablet with 2 GB of memory or less gets it by itself (`"lite": true` or `false` in the config forces it either way). The background stays still, the glows and fades are dropped, the seconds ring steps instead of gliding, and the countdown shows its seconds only in the last ten minutes. This is not only for speed: an old Android web view keeps a little memory on every redraw and never gives it back, about 380 MB a day at the full animation rate, until the screen glitches or goes blank.
+
 ## 🔒 Locking it down
 
 | Layer | Protection |
@@ -142,8 +158,8 @@ adb shell input text '<your key>'
 
 ## 7. Changing settings later
 
-1. Edit `src/config.local.json`, or `src/dashboard.html` for design changes.
-2. Run `python tools/build.py`.
+1. Edit `core/config.local.json`, or `core/dashboard.html` for design changes.
+2. Run `python editions/tablet/build.py`.
 3. Paste `dist/Code.gs` and/or `dist/Index.html` into the project.
 4. **Deploy → Manage deployments → ✏ → Version: New version → Deploy.** The link and key stay the same.
 5. Tap the NEXUS logo on the tablet. Page changes (`Index`) load on the next page reload or at 03:30.
@@ -158,4 +174,6 @@ adb shell input text '<your key>'
 | No US holidays | The **LIVE** diagnostics show the holiday count. The calendar `en.usa#holiday@group.v.calendar.google.com` is added to the account (hidden) the first time. |
 | Mantra lines move but no sound | The Drive link isn't shared as *Anyone with the link*: `testSetup` says so. Or the page hasn't been tapped since it loaded. |
 | Events at the wrong time | The script time zone (Project Settings) or the tablet's time zone is wrong. |
-| Tablet restarts overnight | Background app updates freeze old devices. Turn off Play Store auto‑updates, or remove the Google apps: see [tablet-notes.md](tablet-notes.md). |
+| White, blank screen after a night | An old build reloading itself inside the Apps Script frame. Paste a fresh `Index`, deploy a new version, and set *Auto Reload on Idle* (section 5). |
+| Flicker or tearing after a day or so | The device is not in low-power mode: set `"lite": true`, build and redeploy. |
+| Tablet restarts overnight | Background app updates freeze old devices. Turn off Play Store auto‑updates, or remove the Google apps: see [NOTES.md](NOTES.md). |

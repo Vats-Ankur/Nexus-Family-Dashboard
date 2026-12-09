@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "src"
+SRC = ROOT / "core"
 HOLIDAYS = [
     "https://calendar.google.com/calendar/ical/en.usa%23holiday%40group.v.calendar.google.com/public/basic.ics",
 ]
@@ -106,14 +106,14 @@ class H(BaseHTTPRequestHandler):
         p = self.path.split("?")[0]
         if p in ("/", "/index.html"):
             cfg = load_config()
-            # Preview: use the generated recordings in audio/ for any mantra without a link.
-            marks = ROOT / "audio" / "marks.json"
+            # Preview: use the generated recordings in core/audio/ for any mantra without a link.
+            marks = SRC / "audio" / "marks.json"
             if marks.exists():
                 cfg["mantraMarks"] = json.loads(marks.read_text(encoding="utf-8"))
                 for mid in cfg.get("mantraAudio", {}):
-                    if not cfg["mantraAudio"][mid] and (ROOT / "audio" / f"{mid}.mp3").exists():
+                    if not cfg["mantraAudio"][mid] and (SRC / "audio" / f"{mid}.mp3").exists():
                         cfg["mantraAudio"][mid] = f"/audio/{mid}.mp3"
-            # Preview: the festival and weather footage, if tools/get_media.py has fetched it.
+            # Preview: the festival and weather footage, if editions/pi/get_media.py has fetched it.
             cfg["media"] = {f.name.split(".")[0]: {"src": f"/media/{f.name}", "scene": f.name.endswith(".scene.mp4")} for f in sorted((ROOT / "media").glob("*.mp4"))}
             html = (SRC / "dashboard.html").read_text(encoding="utf-8")
             html = html.replace('"__RUNTIME_CONFIG__";',"window.FD_CONFIG=" + json.dumps(cfg, ensure_ascii=False) + ";")
@@ -134,7 +134,7 @@ class H(BaseHTTPRequestHandler):
                     "holidays": holidays(), "fetchedAt": datetime.now(timezone.utc).isoformat(), "configured": True}
             return self.send(json.dumps(body), "application/json")
         if p.startswith("/audio/") and p.endswith(".mp3"):
-            f = ROOT / "audio" / Path(p).name
+            f = SRC / "audio" / Path(p).name
             if f.is_file():
                 return self.send(f.read_bytes(), "audio/mpeg")
         if p.startswith("/media/") and p.endswith(".mp4"):
