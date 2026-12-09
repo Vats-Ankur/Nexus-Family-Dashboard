@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Nexus logo: a hexagon holding four linked points that form the letter N around a warm centre">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee8ff"/><stop offset="1" stop-color="#9d7dff"/></linearGradient>
+    <radialGradient id="h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe6a3"/><stop offset=".55" stop-color="#ffc54d"/><stop offset="1" stop-color="#ff9d2e"/></radialGradient>
+  </defs>
+  <polygon points="60,6 106.8,33 106.8,87 60,114 13.2,87 13.2,33" fill="#071226" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="60,18 96.4,39 96.4,81 60,102 23.6,81 23.6,39" fill="none" stroke="url(#g)" stroke-width="1.2" stroke-opacity=".45" stroke-dasharray="3 4"/>
+  <path d="M41 83V37L79 83V37" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#071226" stroke="url(#g)" stroke-width="3"><circle cx="41" cy="83" r="6.5"/><circle cx="41" cy="37" r="6.5"/><circle cx="79" cy="83" r="6.5"/><circle cx="79" cy="37" r="6.5"/></g>
+  <circle cx="60" cy="60" r="12" fill="#071226"/>
+  <circle cx="60" cy="60" r="8" fill="url(#h)"/>
+</svg>

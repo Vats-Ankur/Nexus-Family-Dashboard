@@ -1,6 +1,8 @@
 <div align="center">
 
-# ⬡ NEXUS · Family Command Deck
+<img src="docs/brand/banner.png" alt="NEXUS Family Command Deck: one always-on screen that keeps the whole family in sync" width="100%">
+
+# NEXUS · Family Command Deck
 
 **A futuristic, always‑on family calendar for an old Android tablet: week timeline, doctor reminders, live weather,<br>Hindu festivals computed from a built‑in Panchang engine, and Sanskrit mantras that chant on schedule.**
 
@@ -54,22 +56,12 @@ NEXUS turns it into a dedicated wall display that just works:
 
 ## 🧭 How it works
 
-```mermaid
-flowchart LR
-    subgraph Google["Google (free)"]
-        AS["Apps Script web app<br/>Code.gs + Index.html"]
-        CAL[("Google Calendars<br/>family · personal · US holidays")]
-        DRV[("Google Drive<br/>mantra MP3s")]
-    end
-    OM["Open-Meteo<br/>weather API"]
-    TAB["Android tablet<br/>Fully Kiosk Browser"]
+<img src="docs/architecture.png" alt="Architecture board: the Android tablet talks to a Google Apps Script web app, the Raspberry Pi to its own local server; both show the same dashboard.html and read Google Calendar, Open-Meteo and, on the Pi, the Nest doorbell" width="100%">
 
-    TAB -- "/exec?key=…" --> AS
-    AS -- CalendarApp --> CAL
-    AS -- UrlFetchApp --> OM
-    AS -- "UrlFetchApp (base64)" --> DRV
-    AS -- "events · weather · audio" --> TAB
-```
+Two ways to run it, one interface:
+
+- **Tablet:** the page and its data come from a free Google Apps Script web app.
+- **Raspberry Pi:** `tools/piserver.py` serves the page locally, takes only the calendar feed from Apps Script, and adds the doorbell, festival footage and private calendars.
 
 - **Frontend** (`src/dashboard.html`): plain HTML, CSS and JavaScript, no framework, no build step. It renders a 960×600 stage (600×960 when upright), scaled to any screen, and includes:
   - an iCalendar parser with RRULE expansion;

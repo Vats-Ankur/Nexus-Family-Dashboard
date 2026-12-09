@@ -1,0 +1,82 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:960px;overflow:hidden;position:relative;font-family:'Segoe UI',Inter,Arial,sans-serif;color:#1a1a2e;
+ background:#f4f4f6 radial-gradient(#cfcfd8 1.2px,transparent 1.3px) 0 0/24px 24px}
+.hd{position:absolute;left:40px;top:22px;display:flex;align-items:center;gap:14px}
+.hd img{width:46px;height:46px}
+.hd b{font-size:26px;font-weight:700;letter-spacing:.3px}.hd span{font-size:16px;color:#6b6b7b;margin-left:6px}
+.fr{position:absolute;top:118px;height:806px;background:#fff;border:1.5px solid #d9d9e3;border-radius:10px}
+.fr i{position:absolute;left:2px;top:-27px;font-style:normal;font-size:15px;font-weight:600;color:#6b6b7b}
+.c{position:absolute;border-radius:6px;padding:14px 16px;box-shadow:0 3px 0 rgba(0,0,0,.06),0 10px 18px rgba(26,26,46,.13);line-height:1.3}
+.c h{display:block;font-size:19px;font-weight:700;margin-bottom:5px}
+.c p{font-size:14.5px;color:#33334a}
+.c code{font-family:Consolas,monospace;font-size:13.5px;background:rgba(255,255,255,.55);padding:1px 5px;border-radius:4px}
+.y{background:#fff59d}.b{background:#b3d4fc}.g{background:#c9f29b}.p{background:#d9d2ff}.k{background:#ffc9de}.o{background:#ffdca8}.w{background:#f1f1f5;border:1.5px dashed #b9b9c9;box-shadow:none}
+.s{padding:11px 12px}.s h{font-size:15.5px}.s p{font-size:13px}
+svg{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;font-size:13px;font-weight:600;background:#fff;border:1px solid #d0d0dc;border-radius:11px;padding:2px 9px;color:#33334a;white-space:nowrap;transform:translate(-50%,-50%)}
+.lg{position:absolute;right:40px;top:30px;display:flex;gap:16px;font-size:13.5px;color:#55556a;align-items:center}
+.lg u{display:inline-block;width:34px;height:0;border-top:2.5px solid #1a1a2e;vertical-align:middle;margin-right:6px;text-decoration:none}
+.lg u.d{border-top-style:dashed;border-color:#7a5cff}
+</style>
+<div class="hd"><img src="logo.svg"><div><b>Nexus</b><span>Family Command Deck · how the pieces connect</span></div></div>
+<div class="lg"><span><u></u>live request</span><span><u class="d"></u>serves the page / one-time download</span></div>
+
+<div class="fr" style="left:40px;width:330px"><i>Screens at home</i></div>
+<div class="fr" style="left:440px;width:580px"><i>Nexus (this repository)</i></div>
+<div class="fr" style="left:1090px;width:470px"><i>Outside services</i></div>
+
+<div class="c y" style="left:72px;top:160px;width:266px;height:140px"><h>Android tablet</h><p>Old tablet on the wall, running Fully Kiosk Browser.</p></div>
+<div class="c y" style="left:72px;top:540px;width:266px;height:150px"><h>Raspberry Pi 5</h><p>800×480 touchscreen. Chromium in kiosk mode, started at boot.</p></div>
+<div class="c k s" style="left:72px;top:760px;width:266px;height:84px"><h>Bluetooth speaker</h><p>Mantras, doorbell voice, aarti.</p></div>
+
+<div class="c b" style="left:480px;top:160px;width:500px;height:140px"><h>Google Apps Script web app</h><p><code>Code.gs</code> + <code>Index.html</code>, built by <code>tools/build.py</code>. Every call must carry the family access key.</p></div>
+<div class="c p" style="left:480px;top:356px;width:500px;height:128px"><h>dashboard.html · the whole interface</h><p>One file, no dependencies: calendar parser, Panchang festival engine, mantra player, festival footage, night clock.</p></div>
+<div class="c g" style="left:480px;top:540px;width:500px;height:150px"><h>piserver.py · on the Pi</h><p>Local server at <code>127.0.0.1:8787</code>. Caches every answer, so the screen keeps working when the internet drops. <code>nest.py</code> watches the doorbell.</p></div>
+<div class="c o s" style="left:480px;top:760px;width:156px;height:104px"><h>audio/</h><p>Mantras, doorbell voice, aarti</p></div>
+<div class="c o s" style="left:652px;top:760px;width:156px;height:104px"><h>media/</h><p>Festival and weather footage</p></div>
+<div class="c o s" style="left:824px;top:760px;width:156px;height:104px"><h>calendars/</h><p>School planner and other .ics files</p></div>
+
+<div class="c b" style="left:1126px;top:160px;width:398px;height:100px"><h>Google Calendar</h><p>Family, personal and US-holiday calendars.</p></div>
+<div class="c b" style="left:1126px;top:292px;width:398px;height:100px"><h>Google Drive</h><p>Mantra recordings for the tablet.</p></div>
+<div class="c g" style="left:1126px;top:424px;width:398px;height:100px"><h>Open-Meteo</h><p>Weather, sunrise and sunset. Free, no key.</p></div>
+<div class="c k" style="left:1126px;top:556px;width:398px;height:100px"><h>Nest doorbell</h><p>Google Smart Device Management: rings and live video.</p></div>
+<div class="c w" style="left:1126px;top:760px;width:398px;height:104px"><h>Pixabay · Wikimedia Commons</h><p>Free stock footage, fetched once by <code>tools/get_media.py</code>.</p></div>
+
+<svg viewBox="0 0 1600 960">
+ <defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a1a2e"/></marker>
+  <marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a5cff"/></marker>
+ </defs>
+ <g fill="none" stroke="#1a1a2e" stroke-width="2.5" marker-end="url(#a)">
+  <path d="M338 230H478"/>
+  <path d="M338 615H478"/>
+  <path d="M205 690V758"/>
+  <path d="M980 205C1050 205 1060 210 1124 210"/>
+  <path d="M980 245C1060 245 1050 342 1124 342"/>
+  <path d="M980 280C1080 280 1040 455 1124 462"/>
+  <path d="M980 585C1060 585 1050 492 1124 488"/>
+  <path d="M980 630C1050 630 1060 606 1124 606"/>
+  <path d="M905 540C905 500 1040 520 1040 420C1040 330 1010 300 982 292"/>
+ </g>
+ <g fill="none" stroke="#7a5cff" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#v)">
+  <path d="M600 356V302"/>
+  <path d="M600 484V538"/>
+  <path d="M1126 812C1060 812 1060 728 960 728C860 728 790 728 780 756"/>
+ </g>
+ <g fill="none" stroke="#1a1a2e" stroke-width="2" >
+  <path d="M558 690V758M730 690V758M902 690V758" stroke-opacity=".55"/>
+ </g>
+</svg>
+<div class="lb" style="left:408px;top:230px">/exec?key=…</div>
+<div class="lb" style="left:408px;top:615px">127.0.0.1:8787</div>
+<div class="lb" style="left:1052px;top:207px">events</div>
+<div class="lb" style="left:1058px;top:318px">audio</div>
+<div class="lb" style="left:1076px;top:404px">weather</div>
+<div class="lb" style="left:1060px;top:528px">weather</div>
+<div class="lb" style="left:1054px;top:622px">rings · video</div>
+<div class="lb" style="left:1010px;top:500px">calendar feed</div>
+<div class="lb" style="left:600px;top:329px;color:#5b3fe0">served to the tablet</div>
+<div class="lb" style="left:600px;top:511px;color:#5b3fe0">served to the Pi</div>
+<div class="lb" style="left:1040px;top:752px;color:#5b3fe0">one-time download</div>

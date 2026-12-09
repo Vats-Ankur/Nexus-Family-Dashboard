@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:420px;overflow:hidden;background:#040a16;font-family:'Rajdhani',sans-serif;color:#dbe9ff;position:relative}
+.bg{position:absolute;inset:0;background:
+ radial-gradient(ellipse 60% 90% at 18% 50%,rgba(62,232,255,.16),transparent 70%),
+ radial-gradient(ellipse 55% 90% at 88% 40%,rgba(157,125,255,.20),transparent 70%),
+ linear-gradient(120deg,#050d1c,#081530 55%,#0a0f2a)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(62,232,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(62,232,255,.06) 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(90deg,#000,transparent 75%);-webkit-mask-image:linear-gradient(90deg,#000,transparent 75%)}
+.l{position:absolute;left:64px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center}
+.row{display:flex;align-items:center;gap:26px}
+.row img{width:132px;height:132px;filter:drop-shadow(0 0 22px rgba(62,232,255,.35))}
+.n{font-family:'Orbitron';font-weight:900;font-size:86px;letter-spacing:14px;line-height:1;background:linear-gradient(90deg,#3ee8ff,#9d7dff);-webkit-background-clip:text;color:transparent}
+.s{font-family:'Orbitron';font-weight:500;font-size:17px;letter-spacing:9.5px;color:#8fa6c9;margin-top:12px}
+.t{font-size:25px;font-weight:600;color:#dbe9ff;margin-top:34px;line-height:1.25;max-width:600px}
+.t b{color:#ffc54d;font-weight:700}
+.chips{display:flex;gap:10px;margin-top:22px}
+.chips span{font-family:'Orbitron';font-size:10.5px;letter-spacing:2.2px;color:#9fe0ff;border:1px solid rgba(62,232,255,.4);padding:7px 11px;background:rgba(62,232,255,.06)}
+.dev{position:absolute;right:-40px;top:46px;width:600px;padding:9px;background:#0c1322;border:1px solid rgba(157,125,255,.55);border-radius:16px;transform:perspective(1400px) rotateY(-16deg) rotateX(3deg);box-shadow:-30px 30px 70px rgba(0,0,0,.6),0 0 60px rgba(157,125,255,.25)}
+.dev img{display:block;width:100%;border-radius:8px}
+.line{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#3ee8ff,#9d7dff,#ffc54d)}
+</style>
+<div class="bg"></div><div class="grid"></div>
+<div class="dev"><img src="../screenshots/dashboard.png"></div>
+<div class="l">
+  <div class="row"><img src="logo.svg"><div><div class="n">NEXUS</div><div class="s">FAMILY COMMAND DECK</div></div></div>
+  <div class="t">One always-on screen that keeps the whole family <b>in sync</b>.</div>
+  <div class="chips"><span>CALENDAR</span><span>WEATHER</span><span>FESTIVALS</span><span>MANTRAS</span><span>DOORBELL</span></div>
+</div>
+<div class="line"></div>
