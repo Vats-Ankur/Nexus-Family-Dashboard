@@ -105,6 +105,8 @@ All settings live in `src/config.local.json` (git‑ignored). Start from [`src/c
 | `reminderMinutes`, `headsUpMinutes` | Alert stages (default 24 h / 3 h / 1 h) and the heads‑up toast. |
 | `mantraAudio` | Google Drive share links for the recordings in `audio/`. |
 | `mantraAutoplay`, `morningBriefing` | Schedule (default 06:30 / 19:00, briefing 07:15). |
+| `effects` | `false` turns the festival and weather footage off. |
+| `aarti` | Links to aarti recordings: `{"krishna": "…", "lakshmi": "…", "durga": "…"}`. On the Pi, files in `audio/` are found by themselves. |
 | `nightMode` | Dim clock window, e.g. `{"start":"22:30","end":"05:30"}`, or `null` to stay bright. |
 | `refreshMinutes` | How often the tablet re‑reads the calendars (default 2). The server caches for 1 minute. |
 
@@ -139,6 +141,13 @@ Outside India some dates fall a day earlier, exactly as on local temple calendar
 - paired with per‑line timings (`audio/marks.json`), so the text highlights in sync.
 
 You can swap in any real recording (a purchased track, or family members chanting); the player handles both.
+
+## 🎆 Festival footage, aarti and extra calendars (Raspberry Pi)
+
+- **Footage:** opening a festival day plays a stock clip for it: fireworks on New Year and the 4th of July, Ganesha, Lakshmi and Saraswati on Diwali, all nine forms of Durga on Navratri, Santa on Christmas, and so on. Rain and snow fall faintly over the main screen when the weather says so. `python tools/get_media.py` (needs ffmpeg) downloads the clips into `media/`. They are free Pixabay and Wikimedia Commons files whose licences do not allow passing them on, so `media/` is not in this repository. Without it nothing plays.
+- **Aarti:** on Janmashtami, Diwali and Navratri the day panel gets a play button for the day's aarti. Save your own recordings as `audio/aarti-krishna.mp3`, `audio/aarti-lakshmi.mp3` and `audio/aarti-durga.mp3`; a button shows only when its recording is there.
+- **Doorbell voice:** `python tools/make_doorbell_voice.py` writes `audio/doorbell.mp3`, spoken after the chime. Any recording saved under that name works.
+- **Extra calendars:** every `.ics` file in `calendars/` (a school planner, a club schedule) is added to the feed. The folder is git-ignored.
 
 ## 🛠️ Development
 

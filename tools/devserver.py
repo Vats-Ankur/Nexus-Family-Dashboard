@@ -113,6 +113,8 @@ class H(BaseHTTPRequestHandler):
                 for mid in cfg.get("mantraAudio", {}):
                     if not cfg["mantraAudio"][mid] and (ROOT / "audio" / f"{mid}.mp3").exists():
                         cfg["mantraAudio"][mid] = f"/audio/{mid}.mp3"
+            # Preview: the festival and weather footage, if tools/get_media.py has fetched it.
+            cfg["media"] = {f.name.split(".")[0]: {"src": f"/media/{f.name}", "scene": f.name.endswith(".scene.mp4")} for f in sorted((ROOT / "media").glob("*.mp4"))}
             html = (SRC / "dashboard.html").read_text(encoding="utf-8")
             html = html.replace('"__RUNTIME_CONFIG__";',"window.FD_CONFIG=" + json.dumps(cfg, ensure_ascii=False) + ";")
             return self.send(html, "text/html; charset=utf-8")
@@ -135,6 +137,10 @@ class H(BaseHTTPRequestHandler):
             f = ROOT / "audio" / Path(p).name
             if f.is_file():
                 return self.send(f.read_bytes(), "audio/mpeg")
+        if p.startswith("/media/") and p.endswith(".mp4"):
+            f = ROOT / "media" / p.rsplit("/", 1)[1]
+            if f.is_file():
+                return self.send(f.read_bytes(), "video/mp4")
         if p == "/audio/test.wav":  # 8 s test tone standing in for a mantra recording
             import io, math, struct, wave
             buf = io.BytesIO()

@@ -5,6 +5,8 @@ bt-speaker.txt
 /nest.json
 nest-secrets.json
 cache/
+calendars/
+media/
 src/config.local.json
 dist/
 

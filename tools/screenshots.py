@@ -65,12 +65,11 @@ CLEAN = """(() => { S.nightPeek = Date.now() + 36e5; renderNight(new Date());
   ['alertOv','toast','dayOv','briefOv','mantraOv'].forEach(id => document.getElementById(id).classList.remove('show'));
   clearInterval(slideTimer); try { speechSynthesis.cancel(); } catch (e) {} return 1; })()"""
 
-# Night mode as it looks late in the evening: the clock is held at 11:42 PM and centred (it normally drifts).
+# Night mode as it looks late in the evening: the clock is held at 11:42 PM and its small drift is stilled.
 NIGHT = """(() => { const at = new Date(); at.setHours(23, 42, 30, 0);
   window.liveNight = renderNight; renderNight = () => liveNight(at);
   CFG.nightMode = {start:'22:30', end:'05:30'}; S.nightPeek = 0; renderNight();
-  const nc = document.getElementById('nightClock'); nc.style.transition = 'none';
-  nc.style.left = (STAGE.w - nc.offsetWidth) / 2 + 'px'; nc.style.top = (STAGE.h - nc.offsetHeight) / 2 + 'px'; return 1; })()"""
+  const nc = document.getElementById('nightClock'); nc.style.transition = 'none'; nc.style.transform = 'none'; return 1; })()"""
 
 
 def main():

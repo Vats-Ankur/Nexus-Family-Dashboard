@@ -23,6 +23,8 @@ import nest
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 AUDIO = ROOT / "audio"
+MEDIA = ROOT / "media"  # festival and weather footage, fetched by tools/get_media.py
+EXTRA = ROOT / "calendars"  # private .ics files added to the feed
 CACHE = ROOT / "cache"
 DATA_TTL = 60  # seconds a calendar answer is reused
 WEATHER_TTL = 1200
@@ -43,12 +45,19 @@ def load_config() -> dict:
     cfg["source"] = "Raspberry Pi"
     cfg["kiosk"] = True  # hold the logo for 3 seconds to close the dashboard
     cfg["doorbell"] = nest.settings()  # None without a doorbell: the page then never asks about it
+    if cfg["doorbell"] and (AUDIO / "doorbell.mp3").exists():
+        cfg["doorbell"]["voice"] = "audio/doorbell.mp3"  # spoken after the chime
     marks = AUDIO / "marks.json"
     if marks.exists():
         cfg["mantraMarks"] = json.loads(marks.read_text(encoding="utf-8"))
     for mid in cfg.get("mantraAudio", {}):  # the recordings are on the Pi: no Drive round trip
         if (AUDIO / f"{mid}.mp3").exists():
             cfg["mantraAudio"][mid] = f"audio/{mid}.mp3"
+    # x.mp4 is light on black, laid over the screen; x.scene.mp4 is a full picture behind the day panel
+    cfg["media"] = {f.name.split(".")[0]: {"src": f"media/{f.name}", "scene": f.name.endswith(".scene.mp4")} for f in sorted(MEDIA.glob("*.mp4"))}
+    for name in ("krishna", "lakshmi", "durga"):  # aarti recordings: each one present gets a play button on its festival day
+        if (AUDIO / f"aarti-{name}.mp3").exists():
+            cfg.setdefault("aarti", {})[name] = f"audio/aarti-{name}.mp3"
     return cfg
 
 
@@ -96,6 +105,20 @@ def fetch_data(force: bool) -> str:
     return text
 
 
+def with_local_calendars(text: str) -> str:
+    """Add the .ics files kept in calendars/ (a school planner, a club schedule) to the feed; the file name is the calendar's name."""
+    files = sorted(EXTRA.glob("*.ics")) if EXTRA.is_dir() else []
+    if not files:
+        return text
+    d = json.loads(text)
+    for f in files:
+        try:
+            d["calendars"].append({"name": f.stem, "ok": True, "ics": f.read_text(encoding="utf-8-sig")})
+        except OSError as e:
+            d["calendars"].append({"name": f.stem, "ok": False, "error": str(e)})
+    return json.dumps(d, ensure_ascii=False)
+
+
 def fetch_weather(lat: float, lon: float, unit: str) -> str:
     url = (f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
            "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m"
@@ -119,6 +142,44 @@ class H(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass  # the page reloaded or closed while waiting
 
+    def send_file(self, f: Path, ctype: str):
+        """A file, or the byte range the browser asked for: a video element seeks and loops with ranges."""
+        size = f.stat().st_size
+        a, b, code = 0, size - 1, 200
+        rng = self.headers.get("range", "")
+        if rng.startswith("bytes="):
+            try:
+                x, y = rng[6:].split(",")[0].split("-")
+                a, b = (int(x), min(int(y), size - 1) if y else size - 1) if x else (max(0, size - int(y)), size - 1)
+                code = 206
+            except ValueError:
+                pass
+            if code == 206 and not 0 <= a <= b:
+                self.send_response(416)
+                self.send_header("content-range", f"bytes */{size}")
+                self.send_header("content-length", "0")
+                return self.end_headers()
+        self.send_response(code)
+        self.send_header("content-type", ctype)
+        self.send_header("accept-ranges", "bytes")
+        self.send_header("cache-control", "max-age=3600")
+        self.send_header("content-length", str(b - a + 1))
+        if code == 206:
+            self.send_header("content-range", f"bytes {a}-{b}/{size}")
+        self.end_headers()
+        try:
+            with f.open("rb") as fh:
+                fh.seek(a)
+                left = b - a + 1
+                while left > 0:
+                    chunk = fh.read(min(65536, left))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def do_GET(self):
         u = urllib.parse.urlsplit(self.path)
         p, q = u.path, dict(urllib.parse.parse_qsl(u.query))
@@ -134,7 +195,7 @@ class H(BaseHTTPRequestHandler):
             text, err = cached("data", DATA_TTL, lambda: fetch_data(force), force)
             if text is None:
                 return self.send(json.dumps({"error": err}), "application/json", 502)
-            return self.send(text, "application/json")
+            return self.send(with_local_calendars(text), "application/json")
         if p == "/api/weather":
             try:
                 lat, lon = float(q.get("lat", "")), float(q.get("lon", ""))
@@ -150,7 +211,11 @@ class H(BaseHTTPRequestHandler):
         if p.startswith("/audio/") and p.endswith(".mp3"):
             f = AUDIO / Path(p).name
             if f.is_file():
-                return self.send(f.read_bytes(), "audio/mpeg")
+                return self.send_file(f, "audio/mpeg")
+        if p.startswith("/media/") and p.endswith(".mp4"):
+            f = MEDIA / Path(p).name
+            if f.is_file():
+                return self.send_file(f, "video/mp4")
         self.send("not found", "text/plain", 404)
 
     def do_POST(self):

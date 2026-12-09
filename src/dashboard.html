@@ -243,23 +243,36 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#0c2a58 0%,transparent 
 #bGo{position:absolute;right:0;bottom:0;padding:14px 30px;font-family:var(--fd);font-size:12px;letter-spacing:4px;color:#02050c;background:var(--amber);font-weight:700;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 #bGo i{font-style:normal;opacity:.6;margin-left:8px}
 
-/* night: warm ember tones (no blue light), the clock and sunrise on one side, the coming day on the other */
-#nightOv{background:#040201;z-index:45}
-#nightClock{position:absolute;display:flex;align-items:center;gap:36px;transition:left 2s,top 2s}
-#nMain{text-align:center;min-width:390px}
-#nightClock .t{font-family:var(--fd);font-size:76px;font-weight:700;color:#b9632f;letter-spacing:2px;white-space:nowrap;text-shadow:0 0 30px rgba(190,90,30,.3)}
-#nightClock .d{font-family:var(--fd);font-size:12px;letter-spacing:5px;color:#7d4422;margin-top:6px}
-#nArc{display:block;width:300px;height:70px;margin:20px auto 0;overflow:visible}
-#nightClock .n{font-size:16px;color:#8a4a25;margin-top:8px;letter-spacing:.5px}
-#nSide{width:390px;border-left:1px solid #2e160a;padding:8px 0 8px 40px}
-#nSide .h{font-family:var(--fd);font-size:11px;letter-spacing:3.5px;color:#7d4422;margin-bottom:14px;white-space:nowrap}
-.nRow{display:flex;gap:12px;align-items:baseline;font-size:18px;color:#a8592c;margin:9px 0}
-.nRow b{flex:0 0 70px;font-family:var(--fd);font-size:10.5px;letter-spacing:1px;color:#8a4a25;font-weight:500}
+/* night: warm ember tones (no blue light) filling the screen: the clock, the night's sunset-to-sunrise arc, then the coming day */
+#nightOv{background:radial-gradient(ellipse 80% 55% at 50% 108%,rgba(160,66,18,.28),rgba(160,66,18,0) 70%),#040201;z-index:45}
+#nightOv.show{display:flex;align-items:center;justify-content:center}
+#nightClock{width:calc(100% - 60px);max-width:1040px;text-align:center;transition:transform 2s}
+#nightClock .t{font-family:var(--fd);font-size:190px;line-height:1;font-weight:700;color:#c56a32;letter-spacing:4px;white-space:nowrap;text-shadow:0 0 46px rgba(200,95,30,.36)}
+#nightClock .t small{font-size:60px;letter-spacing:2px;margin-left:18px;color:#8f4d26;text-shadow:none}
+#nightClock .d{font-family:var(--fd);font-size:17px;letter-spacing:9px;color:#8a4a25;margin-top:14px}
+#nArc{display:block;width:600px;max-width:100%;height:auto;margin:14px auto 0;overflow:visible}
+#nSun{display:flex;justify-content:space-between;align-items:baseline;width:600px;max-width:100%;margin:4px auto 0;font-family:var(--fd);font-size:11px;letter-spacing:2px;color:#7d4422}
+#nSun .n{font-family:var(--fu);font-size:21px;letter-spacing:.5px;color:#a8592c}
+#nSide{margin-top:22px;border-top:1px solid #2e160a;padding-top:16px}
+#nSide .h{font-family:var(--fd);font-size:13px;letter-spacing:6px;color:#8a4a25;margin-bottom:10px}
+#nList{display:grid;grid-template-columns:1fr 1fr;gap:6px 40px;text-align:left}
+#nList.one{grid-template-columns:auto;justify-content:center}
+.nRow{display:flex;gap:14px;align-items:baseline;font-size:23px;color:#b05e2d;min-width:0}
+.nRow b{flex:0 0 92px;text-align:right;font-family:var(--fd);font-size:12.5px;letter-spacing:1px;color:#8a4a25;font-weight:500}
 .nRow span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nRow.q{color:#7d4422}
-#nSide .w{font-size:15px;color:#7d4422;margin-top:16px}
-body.portrait #nightClock{flex-direction:column;gap:30px}
-body.portrait #nSide{width:400px;border-left:0;border-top:1px solid #2e160a;padding:26px 0 0}
+.nRow.q{grid-column:1/-1;justify-content:center;color:#7d4422;font-size:19px}
+#nSide .w{font-size:18px;color:#7d4422;margin-top:12px}
+body.portrait #nightClock .t{font-size:124px}
+body.portrait #nightClock .t small{font-size:42px;margin-left:10px}
+body.portrait #nList{grid-template-columns:auto;justify-content:center;gap:14px}
+body.portrait #nSide{margin-top:46px;padding-top:36px}
+#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:44;pointer-events:none;display:none;mix-blend-mode:screen}
+#fx.soft{opacity:.5}
+#fx.scene{z-index:39;mix-blend-mode:normal;object-fit:contain;background:#000}
+body.fxscene #dayOv{background:none}
+body.fxscene #dayOv .panel{background:rgba(4,10,22,.3);border-color:rgba(62,232,255,.6);text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.8)}
+#aartiBtn{right:118px;color:var(--amber);border-color:var(--amber);display:none}
+#aartiBtn.on{background:var(--amber);color:#1a1000}
 
 /* ---------- doorbell (Raspberry Pi kiosk with a Nest doorbell) ---------- */
 #bellOv{background:#01030a;z-index:47}
@@ -405,7 +418,7 @@ body.portrait #toast{left:20px;right:20px;width:auto}
   </div>
 
   <!-- overlays -->
-  <div class="ov" id="dayOv"><div class="panel"><div class="ptitle" id="dayTtl">DAY</div><div class="x" data-close="dayOv">CLOSE ✕</div><div id="dayList"></div></div></div>
+  <div class="ov" id="dayOv"><div class="panel"><div class="ptitle" id="dayTtl">DAY</div><div class="x" id="aartiBtn"></div><div class="x" data-close="dayOv">CLOSE ✕</div><div id="dayList"></div></div></div>
 
   <div class="ov" id="alertOv">
     <div class="rings"><i></i><i></i><i></i></div>
@@ -450,10 +463,11 @@ body.portrait #toast{left:20px;right:20px;width:auto}
 
   <div class="ov" id="bellOv"><video id="bellVid" autoplay playsinline></video><div id="bellTop"><span class="k">◉ SOMEONE AT THE DOOR</span><span id="bellState"></span><span id="bellCount"></span></div><div id="bellBtns"><div id="bellKeep">KEEP WATCHING</div><div id="bellClose">DISMISS ✕</div></div></div>
 
+  <video id="fx" muted loop playsinline preload="none"></video>
   <div class="ov" id="nightOv"><div id="nightClock">
-    <div id="nMain"><div class="t" id="nT">--:--</div><div class="d" id="nD"></div>
-      <svg id="nArc" viewBox="0 0 300 70" fill="none" stroke-linecap="round"><path d="M8 62A210 210 0 0 1 292 62" stroke="#2e160a" stroke-width="2"/><path id="nArcP" d="M8 62A210 210 0 0 1 292 62" pathLength="100" stroke="#b9632f" stroke-width="2"/><circle id="nArcD" r="5" fill="#d27a3c"/></svg>
-      <div class="n" id="nN"></div></div>
+    <div class="t" id="nT">--:--</div><div class="d" id="nD"></div>
+    <svg id="nArc" viewBox="0 0 600 80" fill="none" stroke-linecap="round"><path d="M10 74A620 620 0 0 1 590 74" stroke="#2e160a" stroke-width="2.5"/><path id="nArcP" d="M10 74A620 620 0 0 1 590 74" pathLength="100" stroke="#c56a32" stroke-width="2.5"/><circle id="nArcD" r="6.5" fill="#e08844"/></svg>
+    <div id="nSun"><span id="nSet"></span><span class="n" id="nN"></span><span id="nRise"></span></div>
     <div id="nSide"><div class="h" id="nH"></div><div id="nList"></div><div class="w" id="nW"></div></div>
   </div></div>
 
@@ -792,6 +806,7 @@ const PANCHANG = (() => {
     [11,5,'rise','Vasant Panchami'],[11,29,'midnight','Maha Shivaratri'],
     [12,15,'pradosh','Holika Dahan'],
   ];
+  const NAVADURGA = ['Shailaputri','Brahmacharini','Chandraghanta','Kushmanda','Skandamata','Katyayani','Kalaratri','Mahagauri','Siddhidatri'];
   // monthly observances (any month, including Adhik)
   const MONTHLY = [[11,'rise','Ekadashi'],[26,'rise','Ekadashi'],[15,'rise','Purnima'],[30,'rise','Amavasya'],[19,'moon','Sankashti Chaturthi'],[4,'noon','Vinayaka Chaturthi'],[13,'set','Pradosh Vrat'],[28,'set','Pradosh Vrat']];
 
@@ -842,6 +857,8 @@ const PANCHANG = (() => {
     const desc = (k, target) => { const t = target - k * 30; return `${lun[k].adhik ? 'Adhik ' : ''}${MONTHS[lun[k].month - 1]} ${tithiName(t)} · Panchang for ${CFG.city.name}`; };
     for (const [mo, t, kala, name] of MAJOR) fire((k) => (lun[k] && lun[k].month === mo && !lun[k].adhik ? k * 30 + t : null), kala, name, true, desc);
     for (const [t, kala, name] of MONTHLY) fire((k) => (lun[k] ? k * 30 + t : null), kala, name, false, desc);
+    // the nine days of Navratri (Chaitra and Sharad), each with the form of Durga worshipped that day
+    for (const mo of [1, 7]) NAVADURGA.forEach((g, i) => fire((k) => (lun[k] && lun[k].month === mo && !lun[k].adhik ? k * 30 + i + 1 : null), 'rise', `Navratri · Day ${i + 1} · Maa ${g}`, false, desc));
     // Holi (Dhulandi) is the morning after Holika Dahan
     // Holi (Dhulandi) is the morning after Holika Dahan; Govardhan Puja the day after Lakshmi Puja
     const nextDay = (src, name, desc) => fest.filter((f) => f.name === src).forEach((f) => { const n = new Date(f.y, f.m, f.d + 1); fest.push({ y: n.getFullYear(), m: n.getMonth(), d: n.getDate(), name, major: true, desc }); });
@@ -1505,6 +1522,9 @@ function openDay(ts) {
      <div><div class="n">${e.important ? '⚠ ' : ''}${esc(e.title)}</div><div class="m">${esc(e.who)}${e.loc ? ' · ' + esc(e.loc) : ''}${e.desc ? '\n' + esc(e.desc.slice(0, 160)) : ''}</div></div></div>`).join('');
   $('#dayList').innerHTML = html || '<div class="empty" style="margin-top:80px">NO MISSIONS SCHEDULED</div>';
   $('#dayOv').classList.add('show');
+  const dl = S.wx && S.wx.daily, k = dl ? dl.time.indexOf(isoDay(d)) : -1;
+  const titles = hs.concat(evs).map((x) => x.title);
+  S.fxDay = FX.forDay(titles, k >= 0 ? dl.weather_code[k] : undefined); fxSync(now); AARTI.offer(titles);
 }
 
 /* ---------- alerts ---------- */
@@ -1649,6 +1669,69 @@ function stopMantra() {
   AU.droneStop(); $('#mantraOv').classList.remove('show');
 }
 
+/* ---------- festival and weather footage: a clip for the festival of the open day, rain and snow from the weather ----------
+   The clips are stock footage kept in media/ on the device (tools/get_media.py fetches them); the server lists them in CFG.media
+   as { name: { src, scene } }. A scene is a full picture behind a see-through day panel; any other clip is shot on black and
+   laid over the screen so only its light shows. Without media/ nothing plays. */
+const FX = (() => {
+  const api = { name: '' }; let v = null;
+  const RULES = [[/diwali|deepavali|dhanteras|lakshmi puja/i, 'diwali'], [/christmas/i, 'christmas'], [/new year/i, 'newyear'], [/republic day|india.*independence|gandhi jayanti/i, 'tricolor'],
+    [/independence day|4th of july|fourth of july/i, 'july4'], [/\bholi\b|holika/i, 'holi'], [/halloween/i, 'halloween'], [/thanksgiving/i, 'thanksgiving'], [/valentine/i, 'valentine'],
+    [/lohri/i, 'lohri'], [/sankranti|uttarayan/i, 'kites'], [/pongal/i, 'pongal'], [/easter/i, 'easter'], [/patrick/i, 'stpatrick'], [/\beid\b/i, 'eid'], [/birthday|b'day|bday/i, 'birthday'],
+    [/navratri|durga ashtami|maha navami/i, 'navratri'], [/durga/i, 'durgapuja'], [/dussehra|vijayadashami/i, 'dussehra'], [/baisakhi|vaisakhi/i, 'baisakhi'],
+    [/guru nanak|guru gobind|gurpurab/i, 'gurpurab'], [/ganesh/i, 'ganesh'], [/janmashtami/i, 'janmashtami'], [/shivaratri/i, 'shivaratri'], [/raksha|rakhi/i, 'rakhi'],
+    [/vasant panchami|saraswati/i, 'saraswati'], [/\bonam\b/i, 'onam'],
+    [/bhai dooj|ram navami|ugadi|chhath|karva|teej|purnima|hanuman jayanti|akshaya|rath yatra|govardhan/i, 'petals']];
+  const has = (name) => !!(CFG.media && CFG.media[name]);
+  api.init = (el) => { v = el; };
+  api.stop = () => { if (!api.name) return; api.name = ''; v.pause(); v.removeAttribute('src'); v.load(); v.style.display = 'none'; document.body.classList.remove('fxscene'); };
+  api.play = (name, soft) => { // soft: the faint version for weather over the main screen
+    if (!v || !has(name)) return v && api.stop();
+    const m = CFG.media[name], key = name + (soft ? '~' : '');
+    if (api.name === key) return;
+    api.name = key; v.className = m.scene ? 'scene' : soft ? 'soft' : '';
+    document.body.classList.toggle('fxscene', !!m.scene);
+    v.src = m.src; v.style.display = 'block'; const pl = v.play(); if (pl) pl.catch(() => {});
+  };
+  api.forWx = (code) => (code >= 95 ? 'storm' : (code >= 71 && code <= 77) || code === 85 || code === 86 ? 'snow' : (code >= 51 && code <= 67) || (code >= 80 && code <= 82) ? 'rain' : '');
+  api.forDay = (titles, code) => { const t = titles.join(' | '); const hit = RULES.find((r) => r[0].test(t) && has(r[1])); return hit ? hit[1] : api.forWx(code); };
+  return api;
+})();
+/* Which clip is on: the open day's festival (or its weather), else faint rain or snow when it is falling outside. effects:false turns it all off. */
+function fxSync(now) {
+  let name = '', soft = false;
+  const day = $('#dayOv').classList.contains('show');
+  if (!day) AARTI.stop();
+  if (CFG.effects !== false && !$('#nightOv').classList.contains('show') && !$('#bellOv').classList.contains('show')) {
+    if (day) name = S.fxDay || '';
+    else if (S.wx && S.wx.current && !['alertOv', 'briefOv', 'mantraOv'].some((id) => $('#' + id).classList.contains('show'))) {
+      name = FX.forWx(S.wx.current.weather_code); soft = true;
+      if (name && CFG.media && CFG.media[name] && CFG.media[name].scene) name = name === 'storm' ? 'rain' : ''; // a full scene would hide the dashboard
+    }
+  }
+  FX.play(name, soft);
+}
+
+/* ---------- aarti: a button in the day panel on Janmashtami, Diwali and Navratri ----------
+   CFG.aarti = { krishna | lakshmi | durga: link to a recording }. On the Pi a recording saved as audio/aarti-<name>.mp3 is
+   picked up by itself. The button shows only when there is a recording to play. */
+const AARTI = (() => {
+  const LIST = [[/janmashtami/i, 'krishna', 'KUNJ BIHARI AARTI'], [/diwali · lakshmi|lakshmi puja|deepavali/i, 'lakshmi', 'LAKSHMI MATA AARTI'],
+    [/navratri|durga ashtami|maha navami|durga puja/i, 'durga', 'SHERAWALI MATA AARTI']];
+  const api = {}; let cur = null, au = null;
+  const src = (r) => (CFG.aarti || {})[r[1]] || '';
+  const paint = () => { const b = $('#aartiBtn'); b.style.display = cur ? 'block' : 'none'; b.classList.toggle('on', !!au); b.textContent = cur ? (au ? '■ STOP ' : '♪ PLAY ') + cur[2] : ''; };
+  api.offer = (titles) => { api.stop(); const t = titles.join(' | '); cur = LIST.find((r) => r[0].test(t) && src(r)) || null; paint(); };
+  api.stop = () => { if (!au) return; au.pause(); au = null; paint(); };
+  api.toggle = () => {
+    if (au) return api.stop();
+    if (!cur) return;
+    const a = au = new Audio(src(cur)); const end = () => { if (au === a) { au = null; paint(); } };
+    a.onended = end; a.play().catch(end); paint();
+  };
+  return api;
+})();
+
 /* ---------- night mode ---------- */
 function isNight(now) { const n = CFG.nightMode; return !!(n && n.start && inWindow(now, n.start, n.end)); }
 const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -1663,16 +1746,16 @@ function renderNight(now) {
   const ov = $('#nightOv'); const on = isNight(now) && Date.now() > S.nightPeek && !$('#alertOv').classList.contains('show') && !$('#mantraOv').classList.contains('show');
   ov.classList.toggle('show', on);
   if (!on) return;
-  $('#nT').textContent = fmtTime(now);
+  const hm = fmtTime(now).split(' '); $('#nT').innerHTML = esc(hm[0]) + (hm[1] ? `<small>${esc(hm[1])}</small>` : '');
   $('#nD').textContent = `${DOWL[now.getDay()]} · ${now.getDate()} ${MON[now.getMonth()]}`;
   const sun = nightSun(now);
   $('#nArc').style.display = sun ? '' : 'none';
   if (sun) { // how far through the night we are, sunset to sunrise
     const p = Math.max(0, Math.min(1, (now - sun.set) / (sun.rise - sun.set))), path = $('#nArcP'), pt = path.getPointAtLength(path.getTotalLength() * p);
     path.style.strokeDasharray = `${p * 100} 100`; $('#nArcD').setAttribute('cx', pt.x); $('#nArcD').setAttribute('cy', pt.y);
-    $('#nN').textContent = sun.rise > now ? `Sunrise ${fmtTime(sun.rise)} · ${rel(sun.rise - now)}` : '';
+    $('#nN').textContent = sun.rise > now ? `Sunrise ${rel(sun.rise - now)}` : ''; $('#nSet').textContent = 'SUNSET ' + fmtTime(sun.set); $('#nRise').textContent = 'SUNRISE ' + fmtTime(sun.rise);
   } else {
-    const t = S.events.find((e) => e.start > now && !e.allDay);
+    const t = S.events.find((e) => e.start > now && !e.allDay); $('#nSet').textContent = $('#nRise').textContent = '';
     $('#nN').textContent = t ? `Next: ${t.title} · ${dayWord(t.start, now).toLowerCase()} ${fmtTime(t.start)}` : '';
   }
   // the coming day: tomorrow before midnight, today after it
@@ -1680,14 +1763,13 @@ function renderNight(now) {
   const rows = holidaysOn(day).map((h) => ['FESTIVAL', h.title]).concat(eventsOn(day).filter((e) => e.allDay || e.end > now).map((e) => [e.allDay ? 'ALL DAY' : fmtTime(e.start), e.title]));
   const MAX = 4, html = rows.length ? rows.slice(0, MAX).map((r) => `<div class="nRow"><b>${r[0]}</b><span>${esc(r[1])}</span></div>`).join('') + (rows.length > MAX ? `<div class="nRow q"><b></b><span>+${rows.length - MAX} more</span></div>` : '')
     : '<div class="nRow q"><span>Nothing scheduled. Sleep well.</span></div>';
-  if ($('#nList').dataset.h !== html) { $('#nList').dataset.h = html; $('#nList').innerHTML = html; }
+  if ($('#nList').dataset.h !== html) { $('#nList').dataset.h = html; $('#nList').innerHTML = html; $('#nList').classList.toggle('one', rows.length < 2); }
   $('#nH').textContent = dayWord(day, now) + ' · ' + DOW[day.getDay()] + ' ' + day.getDate() + ' ' + MON[day.getMonth()];
   const dl = S.wx && S.wx.daily, k = dl ? dl.time.indexOf(isoDay(day)) : -1;
   $('#nW').textContent = k >= 0 ? `${(WX[dl.weather_code[k]] || ['—'])[0]} · ${Math.round(dl.temperature_2m_min[k])}° to ${Math.round(dl.temperature_2m_max[k])}°` : '';
   if (now.getSeconds() === 0 || !ov.dataset.placed) {
-    ov.dataset.placed = 1; const nc = $('#nightClock');
-    const w = nc.offsetWidth || 780, h = nc.offsetHeight || 220; // drift within the current stage (landscape or portrait)
-    nc.style.left = (20 + Math.random() * Math.max(0, STAGE.w - w - 40)) + 'px'; nc.style.top = (60 + Math.random() * Math.max(0, STAGE.h - h - 120)) + 'px';
+    ov.dataset.placed = 1; // drift a little every minute so nothing stays lit in one spot
+    $('#nightClock').style.transform = `translate(${Math.round(Math.random() * 28 - 14)}px,${Math.round(Math.random() * 20 - 10)}px)`;
   }
 }
 
@@ -1772,7 +1854,7 @@ function renderAll() {
 }
 function tick() {
   const now = new Date();
-  renderClock(now); renderNext(now); renderNight(now);
+  renderClock(now); renderNext(now); renderNight(now); fxSync(now);
   if (now.getSeconds() % 30 === 0) { checkAlerts(now); syncStatus(); }
   if (now.getSeconds() === 0) { renderWeek(); scheduled(now); }
   const dk = dayKey(now);
@@ -1837,6 +1919,11 @@ async function bellPoll() {
     if (g && g.id !== BELL.last && Date.now() - g.at < 120000) { BELL.last = g.id; store.set('nx-bell', g.id); bellShow(); }
   } catch (e) {}
 }
+function bellSay(url) { // after the ding-dong, a voice says who is there, twice
+  let n = 0;
+  const go = () => { const a = BELL.voice = new Audio(url); a.onended = () => { if (++n < 2) BELL.say = setTimeout(go, 1200); }; const pl = a.play(); if (pl && pl.catch) pl.catch(() => {}); };
+  BELL.say = setTimeout(go, 3600);
+}
 async function bellShow() {
   const D = CFG.doorbell;
   if (!D.atNight && isNight(new Date())) return;
@@ -1844,7 +1931,7 @@ async function bellShow() {
   $('#bellOv').classList.add('show'); $('#bellState').textContent = 'CONNECTING…';
   BELL.until = Date.now() + D.seconds * 1000; BELL.max = Date.now() + 285000; // the doorbell ends a stream after 5 minutes
   BELL.timer = setInterval(bellTick, 500); bellTick();
-  if (D.sound) AU.chime('door');
+  if (D.sound) { AU.chime('door'); if (D.voice) bellSay(D.voice); }
   const v = $('#bellVid'); v.muted = !D.sound;
   try {
     const pc = BELL.pc = new RTCPeerConnection();
@@ -1871,7 +1958,8 @@ function bellTick() {
   if (left <= 0) bellHide();
 }
 function bellHide() {
-  clearInterval(BELL.timer);
+  clearInterval(BELL.timer); clearTimeout(BELL.say);
+  if (BELL.voice) { try { BELL.voice.pause(); } catch (e) {} BELL.voice = null; }
   const pc = BELL.pc; BELL.pc = null;
   if (pc) { try { pc.close(); } catch (e) {} }
   if (BELL.session) { bellPost('api/doorbell/stop', { mediaSessionId: BELL.session }).catch(() => {}); BELL.session = null; }
@@ -1891,6 +1979,7 @@ function init() {
   try { document.fonts.ready.then(() => { try { renderWeek(); } catch (e) {} }); } catch (e) {}
   document.addEventListener('pointerdown', () => { if (!AU.unlocked) AU.unlock(); if (isNight(new Date())) { S.nightPeek = Date.now() + 60000; renderNight(new Date()); } }, true);
   $('#cols').addEventListener('click', (e) => { const c = e.target.closest('.col'); if (c) openDay(c.dataset.day); });
+  FX.init($('#fx')); $('#aartiBtn').onclick = AARTI.toggle;
   document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => $('#' + b.dataset.close).classList.remove('show')));
   $('#dayOv').addEventListener('click', (e) => { if (e.target.id === 'dayOv') $('#dayOv').classList.remove('show'); });
   $('#alertAck').onclick = () => { if (alertCur) { const a = store.get('nx-acks', {}); a[alertCur.k] = Date.now(); store.set('nx-acks', a); } $('#alertOv').classList.remove('show'); checkAlerts(new Date()); };
