@@ -17,6 +17,13 @@ const CONFIG = /*__CONFIG__*/;
 // "name" can be a member from CONFIG.members (colors the whole calendar) or 'Family'.
 const CALENDARS = /*__CALENDARS__*/;
 
+// Every other calendar this Google account OWNS is shown too, under its own name, so a calendar you
+// create later (a school year, a club) appears with no change here. Calendars you only subscribe to
+// (holidays, birthdays, other people's) are not picked up: list those above by ID.
+// "calendarsIgnore" in the config hides owned calendars by name or ID; "calendarsAuto": false turns this off.
+const CALENDARS_AUTO = /*__CALENDARS_AUTO__*/;
+const CALENDARS_IGNORE = /*__CALENDARS_IGNORE__*/;
+
 // Public holiday calendars (gold), by Google Calendar ID. They're read with the same calendar access as
 // your events (and added, hidden, to this account's calendar list if needed). Hindu festivals, Ekadashi,
 // Purnima etc. are calculated by the dashboard's own Panchang engine, so India's calendar isn't needed.
@@ -70,33 +77,30 @@ function getData(key, force) {
   const from = new Date(now.getTime() - 2 * 864e5);
   const to = new Date(now.getTime() + 62 * 864e5);
 
+  const seen = {};
   const calendars = CALENDARS.map(function (c) {
     try {
       const cal = c.id === 'primary' ? CalendarApp.getDefaultCalendar() : CalendarApp.getCalendarById(c.id);
       if (!cal) return { name: c.name, ok: false, error: 'calendar not found' };
-      const events = cal.getEvents(from, to).map(function (e) {
-        const allDay = e.isAllDayEvent();
-        const o = {
-          uid: e.getId() + '@' + e.getStartTime().getTime(),
-          title: e.getTitle(),
-          desc: String(e.getDescription() || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').slice(0, 400),
-          loc: e.getLocation() || '',
-          allDay: allDay,
-        };
-        if (allDay) {
-          o.startDate = Utilities.formatDate(e.getAllDayStartDate(), tz, 'yyyy-MM-dd');
-          o.endDate = Utilities.formatDate(e.getAllDayEndDate(), tz, 'yyyy-MM-dd');
-        } else {
-          o.start = e.getStartTime().getTime();
-          o.end = e.getEndTime().getTime();
-        }
-        return o;
-      });
-      return { name: c.name, ok: true, events: events };
+      seen[cal.getId()] = true;
+      return { name: c.name, ok: true, events: eventsOf_(cal, from, to, tz) };
     } catch (err) {
       return { name: c.name, ok: false, error: String((err && err.message) || err) };
     }
   });
+
+  if (CALENDARS_AUTO) {
+    const skip = CALENDARS_IGNORE.map(function (x) { return String(x).trim().toLowerCase(); });
+    try {
+      CalendarApp.getAllOwnedCalendars().forEach(function (cal) {
+        const id = cal.getId(), name = cal.getName() || 'Calendar';
+        if (seen[id] || skip.indexOf(id.toLowerCase()) >= 0 || skip.indexOf(name.trim().toLowerCase()) >= 0) return;
+        seen[id] = true;
+        try { calendars.push({ name: name, ok: true, auto: true, events: eventsOf_(cal, from, to, tz) }); }
+        catch (err) { calendars.push({ name: name, ok: false, auto: true, error: String((err && err.message) || err) }); }
+      });
+    } catch (err) { /* listing failed: the calendars named above still show */ }
+  }
 
   const holidays = [], holidayInfo = [];
   HOLIDAY_CALENDARS.forEach(function (id) {
@@ -115,9 +119,31 @@ function getData(key, force) {
     }
   });
 
-  const out = JSON.stringify({ calendars: calendars, holidays: holidays, holidayInfo: holidayInfo.join('; '), configured: CALENDARS.length > 0, fetchedAt: new Date().toISOString() });
+  const out = JSON.stringify({ calendars: calendars, holidays: holidays, holidayInfo: holidayInfo.join('; '), configured: calendars.length > 0, fetchedAt: new Date().toISOString() });
   if (out.length < 95000) cache.put('nexus-data-v2', out, 60); // 1 minute: calendar edits show up quickly
   return out;
+}
+
+/** One calendar's events inside the window, in the shape the dashboard reads. */
+function eventsOf_(cal, from, to, tz) {
+  return cal.getEvents(from, to).map(function (e) {
+    const allDay = e.isAllDayEvent();
+    const o = {
+      uid: e.getId() + '@' + e.getStartTime().getTime(),
+      title: e.getTitle(),
+      desc: String(e.getDescription() || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').slice(0, 400),
+      loc: e.getLocation() || '',
+      allDay: allDay,
+    };
+    if (allDay) {
+      o.startDate = Utilities.formatDate(e.getAllDayStartDate(), tz, 'yyyy-MM-dd');
+      o.endDate = Utilities.formatDate(e.getAllDayEndDate(), tz, 'yyyy-MM-dd');
+    } else {
+      o.start = e.getStartTime().getTime();
+      o.end = e.getEndTime().getTime();
+    }
+    return o;
+  });
 }
 
 /** Weather from Open-Meteo, fetched by Google so the old tablet needs no new certificates. */
@@ -191,7 +217,7 @@ function trimIcs_(text, from, to) {
 function testSetup() {
   const d = JSON.parse(getData(ACCESS_KEY));
   d.calendars.forEach(function (c) {
-    Logger.log(c.name + ': ' + (c.ok ? c.events.length + ' events' : 'ERROR ' + c.error));
+    Logger.log(c.name + (c.auto ? ' (found automatically)' : '') + ': ' + (c.ok ? c.events.length + ' events' : 'ERROR ' + c.error));
   });
   Logger.log('Holidays: ' + d.holidayInfo);
   const first = Object.keys(CONFIG.mantraAudio || {}).filter(function (k) { return CONFIG.mantraAudio[k]; })[0];

@@ -103,5 +103,6 @@
       "id": "primary",
       "name": "Family"
     }
-  ]
+  ],
+  "calendarsIgnore": []
 }

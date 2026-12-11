@@ -26,6 +26,8 @@ def load_config():
 def main():
     config = load_config()
     calendars = config.pop("calendars", [{"id": "primary", "name": "Family"}])
+    auto = config.pop("calendarsAuto", True)  # also show every other calendar the account owns
+    ignore = config.pop("calendarsIgnore", [])  # ...except these (calendar name or ID)
     key_file = ROOT / "access-key.txt"  # generated once; the tablet link must use the same key
     if not key_file.exists():
         key_file.write_text(secrets.token_urlsafe(18), encoding="utf-8")
@@ -36,6 +38,8 @@ def main():
     code = (HERE / "Code.template.gs").read_text(encoding="utf-8")
     code = code.replace("/*__CONFIG__*/", json.dumps(config, indent=2, ensure_ascii=False))
     code = code.replace("/*__CALENDARS__*/", json.dumps(calendars, indent=2, ensure_ascii=False))
+    code = code.replace("/*__CALENDARS_AUTO__*/", json.dumps(bool(auto)))
+    code = code.replace("/*__CALENDARS_IGNORE__*/", json.dumps(ignore, ensure_ascii=False))
     code = code.replace("/*__ACCESS_KEY__*/", key)
     DIST.mkdir(exist_ok=True)
     (DIST / "Code.gs").write_text(code, encoding="utf-8")

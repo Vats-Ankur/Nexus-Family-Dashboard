@@ -86,7 +86,11 @@ Then build again. This writes `dist/Code.gs` (your settings and key built in) an
 
 ## 3. Calendars
 
-The script reads the calendars listed in `calendars`. To show a calendar from **another Gmail account** (account A) on the dashboard account (B):
+The script reads the calendars listed in `calendars`, plus **every other calendar the dashboard account owns**. So a calendar you create later in that account (a school year, a club schedule) shows up by itself, under its own name, with nothing to rebuild. If the calendar's name matches a family member, its events take that member's color.
+
+To keep an owned calendar off the screen, add its name or ID to `"calendarsIgnore": ["Work"]` in the config. `"calendarsAuto": false` turns the automatic part off.
+
+Calendars the account only **subscribes** to are not picked up automatically. To show a calendar from **another Gmail account** (account A) on the dashboard account (B):
 
 1. As **A**: calendar.google.com → ⚙ Settings → the calendar → **Share with specific people** → add B, with *See all event details*.
 2. As **B**: open the invitation email → **Add this calendar**.
